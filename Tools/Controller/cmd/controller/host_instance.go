@@ -12,11 +12,14 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
 
+	"pccontroller.local/controller/internal/ownedstorage"
 	"pccontroller.local/controller/internal/productidentity"
+	"pccontroller.local/controller/internal/programmer"
 )
 
 var errHostInstanceOwned = errors.New("another per-user controller host is starting or running")
@@ -382,6 +385,18 @@ func claimOrResolveHostInstance(
 	if err != nil {
 		return nil, nil, err
 	}
+	// On macOS and with an explicit data directory the instance lock and
+	// artifact store share a root. Establish ownership before creating the
+	// lock file, or the brand-new root will look like unowned user data.
+	if runtime.GOOS == "darwin" || strings.TrimSpace(os.Getenv(programmer.HostDataDirectoryEnvironment)) != "" {
+		data, err := programmer.DefaultHostDataPaths()
+		if err != nil {
+			return nil, nil, err
+		}
+		if err := ensureInstanceRoot(ctx, data.DataDir); err != nil {
+			return nil, nil, fmt.Errorf("establish host data ownership: %w", err)
+		}
+	}
 	claim, err := claimHostInstance(paths, surface)
 	if err == nil {
 		return claim, nil, nil
@@ -396,4 +411,24 @@ func claimOrResolveHostInstance(
 	endpoint := recordPrimaryEndpoint(record)
 	primaryEndpoint.Store(endpoint)
 	return nil, &record, nil
+}
+
+// A simultaneous first launch may have created its temporary marker between
+// the ownership check and directory listing. Only accept a verified marker.
+func ensureInstanceRoot(ctx context.Context, root string) error {
+	err := ownedstorage.Ensure(root)
+	if !errors.Is(err, ownedstorage.ErrNotOwned) {
+		return err
+	}
+	for range 5 {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(20 * time.Millisecond):
+			if ownedstorage.Verify(root) == nil {
+				return nil
+			}
+		}
+	}
+	return err
 }

@@ -15,6 +15,8 @@ import (
 
 	"pccontroller.local/controller/internal/control"
 	"pccontroller.local/controller/internal/hostui"
+	"pccontroller.local/controller/internal/ownedstorage"
+	"pccontroller.local/controller/internal/programmer"
 	"pccontroller.local/controller/internal/shell"
 )
 
@@ -245,5 +247,57 @@ func TestWebURLForAppActionRoutesOnlyKnownPages(t *testing.T) {
 	)
 	if err != nil || value != "http://127.0.0.1:8787/" {
 		t.Fatalf("command URL=%q err=%v", value, err)
+	}
+}
+
+func TestFreshHostInstanceClaimsDataDirectoryBeforeLock(t *testing.T) {
+	directory := filepath.Join(t.TempDir(), "host-data")
+	t.Setenv("PCCONTROLLER_DATA_DIR", directory)
+	claim, _, err := claimOrResolveHostInstance(t.Context(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if claim == nil {
+		t.Fatal("expected a fresh host claim")
+	}
+	defer claim.Close()
+	paths, err := programmer.DefaultHostDataPaths()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := programmer.EnsureHostDataPaths(paths); err != nil {
+		t.Fatalf("host lock prevented artifact storage startup: %v", err)
+	}
+}
+
+func TestInstanceRootRejectsUnmarkedUserData(t *testing.T) {
+	directory := t.TempDir()
+	if err := os.WriteFile(filepath.Join(directory, "existing.txt"), []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureInstanceRoot(t.Context(), directory); !errors.Is(err, ownedstorage.ErrNotOwned) {
+		t.Fatalf("expected unowned directory error, got %v", err)
+	}
+	if entries, err := os.ReadDir(directory); err != nil || len(entries) != 1 || entries[0].Name() != "existing.txt" {
+		t.Fatalf("unexpected directory contents %v: %v", entries, err)
+	}
+}
+
+func TestConcurrentFirstInstanceRoot(t *testing.T) {
+	directory, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	results := make(chan error, 4)
+	for range cap(results) {
+		go func() { results <- ensureInstanceRoot(t.Context(), directory) }()
+	}
+	for range cap(results) {
+		if err := <-results; err != nil {
+			t.Error(err)
+		}
+	}
+	if err := ownedstorage.Verify(directory); err != nil {
+		t.Error(err)
 	}
 }
