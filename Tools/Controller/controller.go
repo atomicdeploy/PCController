@@ -2762,6 +2762,12 @@ func (client *Client) EmitHostEvent(kind, text string) {
 	client.runtime.PublishHostEvent(kind, text)
 }
 
+// EmitClipboardEffectLibraryChanged refreshes catalog consumers while keeping
+// the authoring operation outside the executable automation event stream.
+func (client *Client) EmitClipboardEffectLibraryChanged() {
+	client.runtime.PublishStructuredEvent(control.Event{Kind: "effects.changed", Text: "Effects added to library", SuppressAutomation: true})
+}
+
 type MediaPlaybackUpdate = control.MediaPlaybackUpdate
 type MediaPlaybackSnapshot = control.MediaPlaybackSnapshot
 type MediaAuthorityStatus = control.MediaAuthorityStatus

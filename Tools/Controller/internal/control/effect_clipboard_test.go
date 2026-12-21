@@ -174,3 +174,16 @@ func TestClipboardInfernalCinemaVirtualRun(t *testing.T) {
 		t.Fatalf("unexpected virtual strip frame %v", frame[:min(len(frame), 3)])
 	}
 }
+
+func TestClipboardCatalogNotificationCannotTriggerAutomation(t *testing.T) {
+	event := Event{Kind: "effects.changed", Text: "Effects added to library", SuppressAutomation: true}
+	for _, kind := range []string{"*", "effects.changed"} {
+		if automationMatches(appconfig.AutomationMatch{Kind: kind}, event) {
+			t.Fatalf("clipboard notification admitted %s automation", kind)
+		}
+	}
+	event.SuppressAutomation = false
+	if !automationMatches(appconfig.AutomationMatch{Kind: "effects.changed"}, event) {
+		t.Fatal("ordinary event matching regressed")
+	}
+}

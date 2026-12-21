@@ -146,6 +146,9 @@ type Event struct {
 	HaveRFID    bool
 	ResetCause  byte
 	ResetCount  uint32
+
+	// Catalog-only authoring events must never be treated as automation input.
+	SuppressAutomation bool
 }
 
 // Message is the living, transport-neutral notification request. Targets are

@@ -171,6 +171,9 @@ func AutomationList(config appconfig.Config) string {
 }
 
 func automationMatches(match appconfig.AutomationMatch, event Event) bool {
+	if event.SuppressAutomation {
+		return false
+	}
 	kind := strings.ToLower(strings.TrimSpace(match.Kind))
 	if kind != "*" && !eventKindMatches(kind, event.Kind) {
 		return false

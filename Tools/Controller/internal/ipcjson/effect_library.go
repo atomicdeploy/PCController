@@ -62,7 +62,7 @@ func (service *Service) updateEffectLibrary(raw json.RawMessage) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		service.Client.EmitHostEvent("effects.changed", "Effects added to library")
+		service.Client.EmitClipboardEffectLibraryChanged()
 		return effectLibraryFor(service.persistentHostConfig()), nil
 	}
 	// Prepare and validate without touching the store. Even a no-op must be a
