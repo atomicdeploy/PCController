@@ -16,21 +16,21 @@
     "verify": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "@preact/signals": "2.11.4",
+    "@preact/signals": "2.12.0",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/addon-webgl": "0.19.0",
     "@xterm/xterm": "6.0.0",
-    "preact": "11.1.1"
+    "preact": "11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
     "@testing-library/preact": "3.2.6",
-    "@testing-library/user-event": "14.6.8",
-    "@types/node": "26.6.6",
-    "jsdom": "31.0.0",
-    "typescript": "7.0.2",
-    "vite": "8.3.6",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "26.6.12",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vite-plugin-pwa": "2.0.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
