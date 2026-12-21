@@ -78,12 +78,16 @@ func TestToolchainBootstrapDryRunPinsCoreLibrariesAndManagedCLI(t *testing.T) {
 		}
 	}
 	joined := output.String()
-	for _, expected := range []string{
-		"MiniCore:avr@3.1.3",
-		"Adafruit PWM Servo Driver Library@3.0.3",
-		"Adafruit INA219@1.2.3", "rc-switch@2.6.4",
-		"TM1637TinyDisplay@1.12.2", "DallasTemperature@4.0.6", "OneWire@2.3.8",
-	} {
+	// Verify every locked pin without duplicating versions in the test.
+	profile := DefaultToolchainProfile()
+	if len(profile.Libraries) == 0 {
+		t.Fatal("expected a non-empty library lock")
+	}
+	pins := []string{profile.CoreID + "@" + profile.CoreVersion}
+	for _, library := range profile.Libraries {
+		pins = append(pins, library.Name+"@"+library.Version)
+	}
+	for _, expected := range pins {
 		if !strings.Contains(joined, expected) {
 			t.Fatalf("bootstrap plan missing %q:\n%s", expected, joined)
 		}
@@ -240,9 +244,10 @@ func TestToolchainSeedRejectsInvalidSelectionsBeforeInstall(t *testing.T) {
 }
 
 func TestToolchainBootstrapExistingCLIIsAvailableAndUsesManagedDirectories(t *testing.T) {
+	profile := DefaultToolchainProfile()
 	installRoot := t.TempDir()
 	cliPath := filepath.Join(
-		installRoot, "arduino-cli", "1.5.1", "windows-amd64", "arduino-cli.exe",
+		installRoot, "arduino-cli", profile.CLI.Version, "windows-amd64", "arduino-cli.exe",
 	)
 	if err := os.MkdirAll(filepath.Dir(cliPath), 0o700); err != nil {
 		t.Fatal(err)
@@ -255,7 +260,7 @@ func TestToolchainBootstrapExistingCLIIsAvailableAndUsesManagedDirectories(t *te
 	report, err := BootstrapToolchain(
 		context.Background(),
 		ToolchainBootstrapOptions{
-			Profile: DefaultToolchainProfile(), InstallDir: installRoot, Managed: true,
+			Profile: profile, InstallDir: installRoot, Managed: true,
 			GOOS: "windows", GOARCH: "amd64",
 			Environment: []string{
 				"PATH=test", "HTTPS_PROXY=http://proxy.invalid",
