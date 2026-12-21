@@ -1,0 +1,31 @@
+{
+  "groups": {"Infernal Cinema": {}},
+  "effects": [
+    {
+      "id": "210", "name": "Ember Rise", "category": "Infernal Cinema",
+      "description": "Draft: warm light and a short synchronized seat cue.",
+      "kind": "sequence", "engine": "host",
+      "steps": [
+        {"at_us": 0, "kind": "motion", "target": 0, "value": 1, "duration_ms": 300, "action_ids": ["seat.a.up"]},
+        {"at_us": 0, "kind": "rgb", "red": 180, "green": 40, "blue": 0, "brightness": 80},
+        {"at_us": 0, "kind": "pwm", "target": 2, "value": 0, "to_value": 600, "duration_ms": 400, "sample_rate_hz": 10},
+        {"at_us": 500000, "kind": "pwm", "target": 2, "value": 0},
+        {"at_us": 500000, "kind": "rgb", "brightness": 0}
+      ]
+    },
+    {
+      "id": "211", "name": "Ash Pulse", "category": "Infernal Cinema",
+      "description": "Draft: two short relay pulses separated by a pause.",
+      "kind": "sequence", "engine": "host", "repeat_count": 2, "repeat_interval_ms": 600,
+      "steps": [
+        {"kind": "relay", "target": 4, "value": 1, "duration_ms": 100, "action_ids": ["relay.5.on"]}
+      ]
+    },
+    {
+      "id": "infernal-glow", "name": "Infernal Glow", "category": "Infernal Cinema",
+      "description": "Draft: a slow red strip envelope.",
+      "kind": "strip-stream", "engine": "host", "duration_ms": 2000, "default_fps": 20, "default_pixels": 100,
+      "program": {"primitive": "envelope", "primary": {"red": 120, "green": 15, "blue": 0}, "period_ms": 2000, "envelope": [{"at_ms": 0, "intensity": 0}, {"at_ms": 750, "intensity": 96}, {"at_ms": 1900, "intensity": 0}]}
+    }
+  ]
+}

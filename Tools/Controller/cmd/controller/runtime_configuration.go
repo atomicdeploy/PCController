@@ -396,7 +396,7 @@ func apiMacros(source []appconfig.Macro) []controllerapi.Macro {
 	result := make([]controllerapi.Macro, len(source))
 	for index, macro := range source {
 		result[index] = controllerapi.Macro{
-			ID: macro.ID, Name: macro.Name, Category: macro.Category,
+			ID: macro.ID, Name: macro.Name, Category: macro.Category, Description: macro.Description, Icon: macro.Icon, BoardProfileKey: macro.BoardProfileKey, BoardProfileMode: macro.BoardProfileMode,
 			Mode: macro.Mode, Color: macro.Color, Label: macro.Label, LCDMessage: macro.LCDMessage,
 			TimingToleranceUS:   macro.TimingToleranceUS,
 			KeepOutputsOnCancel: macro.KeepOutputsOnCancel,
@@ -407,7 +407,7 @@ func apiMacros(source []appconfig.Macro) []controllerapi.Macro {
 			result[index].Steps[stepIndex] = controllerapi.MacroStep{
 				AtUS: step.AtUS, Kind: step.Kind,
 				Target: step.Target, Value: step.Value,
-				DurationMS: step.DurationMS, ToValue: step.ToValue,
+				DurationMS: step.DurationMS, ToValue: step.ToValue, RepeatCount: step.RepeatCount, RepeatIntervalMS: step.RepeatIntervalMS, ActionIDs: append([]string(nil), step.ActionIDs...),
 				Easing: step.Easing, SampleRateHz: step.SampleRateHz,
 				FrequencyHz: step.FrequencyHz,
 				Text:        step.Text, Destination: step.Destination,
@@ -428,8 +428,8 @@ func apiStripEffects(source []appconfig.StripEffect) []controllerapi.StripEffect
 	for index, effect := range source {
 		result[index] = controllerapi.StripEffect{
 			ID: effect.ID, Name: effect.Name, Category: effect.Category,
-			Description: effect.Description, Program: controllerapi.StripProgram{
-				Primitive: effect.Program.Primitive,
+			Description: effect.Description, Icon: effect.Icon, Program: controllerapi.StripProgram{
+				Primitive: effect.Program.Primitive, PixelsPerMeter: effect.Program.PixelsPerMeter, Segments: append([]appconfig.StripSegment(nil), effect.Program.Segments...), Layers: append([]appconfig.StripLayer(nil), effect.Program.Layers...),
 				Primary:   controllerapi.StripColor{Red: effect.Program.Primary.Red, Green: effect.Program.Primary.Green, Blue: effect.Program.Primary.Blue},
 				Secondary: controllerapi.StripColor{Red: effect.Program.Secondary.Red, Green: effect.Program.Secondary.Green, Blue: effect.Program.Secondary.Blue},
 				PeriodMS:  effect.Program.PeriodMS, StepMS: effect.Program.StepMS,

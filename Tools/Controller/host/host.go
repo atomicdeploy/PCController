@@ -302,6 +302,9 @@ func (host *Host) start(parent context.Context) error {
 		controllerOptions = &value
 	}
 	client := controller.New(*controllerOptions)
+	if host.options.ControllerOptions == nil {
+		client.BindHostConfigStore(store)
+	}
 	client.ConfigureStripColorOrder(store.StripOrder, func(order string) error {
 		_, err := store.Update(func(config *appconfig.Config) error {
 			config.UI.StripColorOrder = order

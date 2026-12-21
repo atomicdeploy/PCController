@@ -200,7 +200,7 @@ const methodOverrides = {
   "controller.pwm.off": "Turn off selected PWM outputs through the current board owner and return authoritative state.",
   "controller.pwm.values": "Read authoritative PWM output registers through the current board owner without changing a channel. During prepared playback the host retains the cached observation and its original generation/revision/time rather than creating polling traffic.",
 	"controller.effects.library.get": "Return the portable effect library and its canonical ETag.",
-	"controller.effects.library.set": "Import or replace an effect library using mandatory if_match, canonical validation and serialized compare-and-swap; does not execute effects.",
+	"controller.effects.library.set": "Import, replace, append or preview append using mandatory if_match and canonical validation. Append creates independent identities, preserves existing entries and groups, and rechecks the revision inside the serialized store. Append-preview performs no write; neither mode executes effects.",
 	"controller.automations.get": "Return configured host event/RF rules and their canonical ETag.",
 	"controller.automations.set": "Replace configured host event/RF rules with mandatory if_match, policy and RF collision validation; does not explicitly run a rule or enable OS permissions.",
 	"controller.melodies.get": "Return stored melody overrides and their canonical ETag; melodies.list includes built-in fallback melodies.",

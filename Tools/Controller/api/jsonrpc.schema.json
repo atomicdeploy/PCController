@@ -6039,7 +6039,7 @@
       "summary": "Update effects library",
       "idempotency": "idempotent-with-authoritative-readback",
       "title": "Update effects library",
-      "description": "Import or replace an effect library using mandatory if_match, canonical validation and serialized compare-and-swap; does not execute effects.",
+      "description": "Import, replace, append or preview append using mandatory if_match and canonical validation. Append creates independent identities, preserves existing entries and groups, and rechecks the revision inside the serialized store. Append-preview performs no write; neither mode executes effects.",
       "request_fields": {
         "properties": {
           "if_match": {

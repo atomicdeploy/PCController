@@ -84,12 +84,16 @@ func (p nativePages) loadEffectsPage(state control.Snapshot) desktop.Page {
 			page.Actions[i].Section = "Identity"
 		}
 	}
+	page.Actions = append(page.Actions, nativeClipboardActions(!p.preview)...)
 	return page
 }
 
 func (p nativePages) submitEffectsPage(ctx context.Context, action string, values map[string]string) (desktop.Page, error) {
 	if p.preview {
 		return desktop.Page{}, errors.New("preview cannot modify effects")
+	}
+	if strings.HasPrefix(action, "clipboard-") {
+		return p.nativeEffectClipboard(ctx, action, values)
 	}
 	var state control.Snapshot
 	if err := p.call(ctx, "controller.snapshot", map[string]any{}, &state); err != nil {

@@ -3,10 +3,13 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"pccontroller.local/controller/internal/appconfig"
 	"pccontroller.local/controller/internal/control"
+	"strings"
 	"testing"
 )
 
@@ -48,5 +51,39 @@ func TestNativeEffectFolderRenameIsIsolatedAndPreservesCueTargets(t *testing.T) 
 	}
 	if _, err := nativeRenameEffectGroup(library, "Old", "other", "", false); err == nil {
 		t.Fatal("case-insensitive folder collision accepted")
+	}
+}
+
+func TestNativeEffectLibraryClipboardPreviewDoesNotDispatch(t *testing.T) {
+	current := nativeEffectLibrary{ETag: strings.Repeat("a", 64), Library: control.EffectLibrary{Effects: []control.EffectDescriptor{{Reference: "effect:1", ID: "1", Name: "Old", Kind: "sequence", Engine: "host"}}}}
+	calls := 0
+	p := nativePages{rpc: func(_ context.Context, method string, params, result any) error {
+		switch method {
+		case "controller.effects.library.get":
+		case "controller.effects.library.set":
+			v := params.(map[string]any)
+			if v["mode"] != "append-preview" || v["if_match"] != current.ETag {
+				t.Fatalf("unexpected write %+v", v)
+			}
+			calls++
+			preview := nativeEffectLibrary{ETag: current.ETag, Library: control.EffectLibrary{Effects: []control.EffectDescriptor{{Reference: "effect:0", ID: "0", Name: "Old 2", Kind: "sequence", Engine: "host"}}}}
+			b, _ := json.Marshal(preview)
+			return json.Unmarshal(b, result)
+		default:
+			t.Fatalf("clipboard invoked %s", method)
+		}
+		b, _ := json.Marshal(current)
+		return json.Unmarshal(b, result)
+	}}
+	copied, err := p.nativeEffectClipboard(context.Background(), "clipboard-copy-selected", map[string]string{"selected_references": "effect:1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview, err := p.nativeEffectClipboard(context.Background(), "clipboard-preview", map[string]string{"clipboard_text": copied.ClipboardText})
+	if err != nil || calls != 1 || !strings.Contains(preview.ClipboardPreview, "Old 2 (from Old)") {
+		t.Fatalf("preview=%+v err=%v", preview, err)
+	}
+	if current.Library.Effects[0].Name != "Old" {
+		t.Fatal("preview mutated catalog")
 	}
 }

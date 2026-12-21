@@ -97,7 +97,7 @@ func publicMacros(source []appconfig.Macro) []controller.Macro {
 	result := make([]controller.Macro, len(source))
 	for index, macro := range source {
 		result[index] = controller.Macro{
-			ID: macro.ID, Name: macro.Name, Mode: macro.Mode,
+			ID: macro.ID, Name: macro.Name, Mode: macro.Mode, Description: macro.Description, Icon: macro.Icon, BoardProfileKey: macro.BoardProfileKey, BoardProfileMode: macro.BoardProfileMode,
 			Category: macro.Category, Color: macro.Color, Label: macro.Label,
 			LCDMessage:          macro.LCDMessage,
 			TimingToleranceUS:   macro.TimingToleranceUS,
@@ -108,7 +108,7 @@ func publicMacros(source []appconfig.Macro) []controller.Macro {
 		for stepIndex, step := range macro.Steps {
 			result[index].Steps[stepIndex] = controller.MacroStep{
 				AtUS: step.AtUS, Kind: step.Kind, Target: step.Target,
-				Value: step.Value, DurationMS: step.DurationMS, ToValue: step.ToValue,
+				Value: step.Value, DurationMS: step.DurationMS, ToValue: step.ToValue, RepeatCount: step.RepeatCount, RepeatIntervalMS: step.RepeatIntervalMS, ActionIDs: append([]string(nil), step.ActionIDs...),
 				Easing: step.Easing, SampleRateHz: step.SampleRateHz,
 				FrequencyHz: step.FrequencyHz, Text: step.Text,
 				Destination: step.Destination, Code: step.Code, Bits: step.Bits,

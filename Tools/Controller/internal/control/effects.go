@@ -124,7 +124,7 @@ func EffectCatalogWithGroups(macros []appconfig.Macro, strips []appconfig.StripE
 		_, _, baseUS, _ := base.Repetition()
 		result = append(result, EffectDescriptor{
 			Reference: "effect:" + strconv.Itoa(int(macro.ID)), ID: strconv.Itoa(int(macro.ID)),
-			Name: macro.Name, Category: macro.Category, Icon: macro.Icon, GroupIcon: groupIcon(macro.Category), Kind: "sequence", Engine: macro.Mode,
+			Name: macro.Name, Category: macro.Category, Description: macro.Description, Icon: macro.Icon, GroupIcon: groupIcon(macro.Category), Kind: "sequence", Engine: macro.Mode,
 			Editable: true, DurationMS: duration, Steps: append([]appconfig.MacroStep(nil), macro.Steps...),
 			RepeatCount: &count, RepeatIntervalMS: macro.RepeatIntervalMS,
 			BaseDurationMS: int((uint64(baseUS) + 999) / 1000),
@@ -368,7 +368,7 @@ func importEffectDocument(document effectDocument, replace bool, updateHostConfi
 					return fmt.Errorf("sequence effect id %q must be 0..255: %w", id, err)
 				}
 				macro := appconfig.Macro{
-					ID: byte(parsedID), Name: effect.Name, Mode: effect.Engine, Category: effect.Category,
+					ID: byte(parsedID), Name: effect.Name, Mode: effect.Engine, Category: effect.Category, Description: effect.Description,
 					Icon:                effect.Icon,
 					Color:               effectPropertyString(effect, "color", "green"),
 					Label:               effectPropertyString(effect, "label", ""),

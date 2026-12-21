@@ -277,6 +277,8 @@ type Options struct {
 // Macro describes a host-owned sequence of peripheral operations. Mode chooses
 // host-clocked alpha playback or the stricter MCU timing engine.
 type Macro struct {
+	Description         string      `json:"description,omitempty"`
+	Icon                string      `json:"icon,omitempty"`
 	ID                  byte        `json:"id"`
 	Name                string      `json:"name"`
 	Mode                string      `json:"mode,omitempty"`
@@ -295,36 +297,39 @@ type Macro struct {
 
 // MacroStep describes one timestamped operation within a Macro.
 type MacroStep struct {
-	AtUS         uint32   `json:"at_us,omitempty"`
-	Kind         string   `json:"kind"`
-	Target       byte     `json:"target,omitempty"`
-	Value        uint16   `json:"value,omitempty"`
-	DurationMS   uint16   `json:"duration_ms,omitempty"`
-	ToValue      *uint16  `json:"to_value,omitempty"`
-	Easing       string   `json:"easing,omitempty"`
-	SampleRateHz byte     `json:"sample_rate_hz,omitempty"`
-	FrequencyHz  uint16   `json:"frequency_hz,omitempty"`
-	Text         string   `json:"text,omitempty"`
-	Destination  string   `json:"destination,omitempty"`
-	Code         uint32   `json:"code,omitempty"`
-	Bits         byte     `json:"bits,omitempty"`
-	Protocol     byte     `json:"protocol,omitempty"`
-	PulseUS      uint16   `json:"pulse_us,omitempty"`
-	Red          byte     `json:"red,omitempty"`
-	Green        byte     `json:"green,omitempty"`
-	Blue         byte     `json:"blue,omitempty"`
-	Brightness   byte     `json:"brightness,omitempty"`
-	ToRed        *byte    `json:"to_red,omitempty"`
-	ToGreen      *byte    `json:"to_green,omitempty"`
-	ToBlue       *byte    `json:"to_blue,omitempty"`
-	ToBrightness *byte    `json:"to_brightness,omitempty"`
-	Opcode       byte     `json:"opcode,omitempty"`
-	PayloadHex   string   `json:"payload_hex,omitempty"`
-	ActionIDs    []string `json:"action_ids,omitempty"`
+	RepeatCount      *uint16  `json:"repeat_count,omitempty"`
+	RepeatIntervalMS uint32   `json:"repeat_interval_ms,omitempty"`
+	AtUS             uint32   `json:"at_us,omitempty"`
+	Kind             string   `json:"kind"`
+	Target           byte     `json:"target,omitempty"`
+	Value            uint16   `json:"value,omitempty"`
+	DurationMS       uint16   `json:"duration_ms,omitempty"`
+	ToValue          *uint16  `json:"to_value,omitempty"`
+	Easing           string   `json:"easing,omitempty"`
+	SampleRateHz     byte     `json:"sample_rate_hz,omitempty"`
+	FrequencyHz      uint16   `json:"frequency_hz,omitempty"`
+	Text             string   `json:"text,omitempty"`
+	Destination      string   `json:"destination,omitempty"`
+	Code             uint32   `json:"code,omitempty"`
+	Bits             byte     `json:"bits,omitempty"`
+	Protocol         byte     `json:"protocol,omitempty"`
+	PulseUS          uint16   `json:"pulse_us,omitempty"`
+	Red              byte     `json:"red,omitempty"`
+	Green            byte     `json:"green,omitempty"`
+	Blue             byte     `json:"blue,omitempty"`
+	Brightness       byte     `json:"brightness,omitempty"`
+	ToRed            *byte    `json:"to_red,omitempty"`
+	ToGreen          *byte    `json:"to_green,omitempty"`
+	ToBlue           *byte    `json:"to_blue,omitempty"`
+	ToBrightness     *byte    `json:"to_brightness,omitempty"`
+	Opcode           byte     `json:"opcode,omitempty"`
+	PayloadHex       string   `json:"payload_hex,omitempty"`
+	ActionIDs        []string `json:"action_ids,omitempty"`
 }
 
 // StripEffect is a PCController-owned, user-editable declarative light program.
 type StripEffect struct {
+	Icon              string       `json:"icon,omitempty"`
 	ID                string       `json:"id"`
 	Name              string       `json:"name"`
 	Category          string       `json:"category,omitempty"`
@@ -346,7 +351,12 @@ type StripEnvelopePoint struct {
 	Intensity byte `json:"intensity"`
 }
 
+type StripSegment = appconfig.StripSegment
+type StripLayer = appconfig.StripLayer
 type StripProgram struct {
+	PixelsPerMeter int                  `json:"pixels_per_meter,omitempty"`
+	Segments       []StripSegment       `json:"segments,omitempty"`
+	Layers         []StripLayer         `json:"layers,omitempty"`
 	Primitive      string               `json:"primitive"`
 	Primary        StripColor           `json:"primary"`
 	Secondary      StripColor           `json:"secondary,omitempty"`
@@ -1014,6 +1024,12 @@ func (client *Client) currentStatusEffects() []appconfig.StatusLEDEffect {
 }
 
 func (client *Client) currentStripEffects() []appconfig.StripEffect {
+	client.hostMu.RLock()
+	store := client.hostConfigStore
+	client.hostMu.RUnlock()
+	if store != nil {
+		return store.Current().StripEffects
+	}
 	client.outputMu.RLock()
 	defer client.outputMu.RUnlock()
 	return append([]appconfig.StripEffect(nil), client.stripEffects...)
@@ -1027,7 +1043,7 @@ func toAppStripEffects(source []StripEffect) []appconfig.StripEffect {
 	for index, effect := range source {
 		result[index] = appconfig.StripEffect{
 			ID: effect.ID, Name: effect.Name, Category: effect.Category,
-			Description: effect.Description, Program: toAppStripProgram(effect.Program),
+			Description: effect.Description, Icon: effect.Icon, Program: toAppStripProgram(effect.Program),
 			DefaultFPS: effect.DefaultFPS, DefaultDurationMS: effect.DefaultDurationMS,
 			DefaultPixels: effect.DefaultPixels,
 		}
@@ -1045,11 +1061,17 @@ func toAppStripProgram(source StripProgram) appconfig.StripProgram {
 		Primary:   appconfig.StripColor{Red: source.Primary.Red, Green: source.Primary.Green, Blue: source.Primary.Blue},
 		Secondary: appconfig.StripColor{Red: source.Secondary.Red, Green: source.Secondary.Green, Blue: source.Secondary.Blue},
 		PeriodMS:  source.PeriodMS, StepMS: source.StepMS, SwapAfterSteps: source.SwapAfterSteps,
-		DimIntensity: source.DimIntensity, TailPixels: source.TailPixels, Envelope: envelope,
+		DimIntensity: source.DimIntensity, TailPixels: source.TailPixels, Envelope: envelope, PixelsPerMeter: source.PixelsPerMeter, Segments: append([]appconfig.StripSegment(nil), source.Segments...), Layers: append([]appconfig.StripLayer(nil), source.Layers...),
 	}
 }
 
 func (client *Client) currentMacros() []appconfig.Macro {
+	client.hostMu.RLock()
+	store := client.hostConfigStore
+	client.hostMu.RUnlock()
+	if store != nil {
+		return cloneAppMacros(store.Current().Macros)
+	}
 	client.macroMu.RLock()
 	defer client.macroMu.RUnlock()
 	return cloneAppMacros(client.macros)
@@ -1071,7 +1093,7 @@ func toAppMacros(macros []Macro) []appconfig.Macro {
 	result := make([]appconfig.Macro, len(macros))
 	for index, macro := range macros {
 		result[index] = appconfig.Macro{
-			ID: macro.ID, Name: macro.Name, Category: macro.Category,
+			ID: macro.ID, Name: macro.Name, Category: macro.Category, Description: macro.Description, Icon: macro.Icon,
 			Mode: macro.Mode, Color: macro.Color, Label: macro.Label, LCDMessage: macro.LCDMessage,
 			TimingToleranceUS:   macro.TimingToleranceUS,
 			KeepOutputsOnCancel: macro.KeepOutputsOnCancel,
@@ -1084,7 +1106,7 @@ func toAppMacros(macros []Macro) []appconfig.Macro {
 			result[index].Steps[stepIndex] = appconfig.MacroStep{
 				AtUS: step.AtUS, Kind: step.Kind,
 				Target: step.Target, Value: step.Value,
-				DurationMS: step.DurationMS, ToValue: step.ToValue,
+				DurationMS: step.DurationMS, ToValue: step.ToValue, RepeatCount: step.RepeatCount, RepeatIntervalMS: step.RepeatIntervalMS,
 				Easing: step.Easing, SampleRateHz: step.SampleRateHz,
 				FrequencyHz: step.FrequencyHz,
 				Text:        step.Text, Destination: step.Destination,

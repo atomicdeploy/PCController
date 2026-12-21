@@ -3,6 +3,7 @@ package ipcjson
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 
@@ -64,4 +65,58 @@ func TestEffectLibraryRevisionIsRecheckedInsideStoreWriter(t *testing.T) {
 	if config.Macros[0].Name != "Other client" {
 		t.Fatal("concurrent author's draft was lost")
 	}
+}
+
+func TestEffectClipboardPreviewAndAppend(t *testing.T) {
+	s, config, updates := appearanceTestService(t)
+	config.Macros = []appconfig.Macro{{ID: 1, Name: "Existing", Mode: "host", Color: "green"}}
+	initial := effectLibraryFor(*config)
+	document := control.EffectLibrary{Effects: []control.EffectDescriptor{{ID: "1", Name: "Existing", Kind: "sequence", Engine: "host", Steps: []appconfig.MacroStep{{Kind: "motion", Value: 1, DurationMS: 100}}}}}
+	call := func(mode, etag string) Response {
+		raw, _ := json.Marshal(map[string]any{"library": document, "if_match": etag, "mode": mode})
+		return s.Dispatch(context.Background(), Request{Method: "controller.effects.library.set", Params: raw})
+	}
+	if r := call("append-preview", initial.ETag); r.Error != nil || *updates != 0 {
+		t.Fatalf("preview persisted: %+v", r.Error)
+	}
+	if r := call("append", initial.ETag); r.Error != nil || *updates != 1 {
+		t.Fatalf("append failed: %+v", r.Error)
+	}
+	if len(config.Macros) != 2 || config.Macros[0].Name != "Existing" || config.Macros[1].Name != "Existing 2" {
+		t.Fatalf("unexpected effects %+v", config.Macros)
+	}
+	if r := call("append", initial.ETag); r.Error == nil || *updates != 1 {
+		t.Fatal("stale preview accepted")
+	}
+}
+
+func TestClipboardFixtureThroughRPC(t *testing.T) {
+	service, config, updates := appearanceTestService(t)
+	fixture, err := os.ReadFile("../control/testdata/infernal-cinema-effects.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := effectLibraryFor(*config)
+	call := func(mode string) Response {
+		raw, err := json.Marshal(map[string]any{"library": json.RawMessage(fixture), "if_match": original.ETag, "mode": mode})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return service.Dispatch(context.Background(), Request{Method: "controller.effects.library.set", Params: raw})
+	}
+	if r := call("append-preview"); r.Error != nil || *updates != 0 {
+		t.Fatalf("preview: %+v", r.Error)
+	}
+	if r := call("append"); r.Error != nil || *updates != 1 {
+		t.Fatalf("commit: %+v", r.Error)
+	}
+	for _, effect := range control.ExportEffectLibrary(*config).Effects {
+		if effect.Name == "Ember Rise" {
+			if effect.Description != "Draft: warm light and a short synchronized seat cue." || effect.DurationMS != 500 || len(effect.Steps) != 5 {
+				t.Fatalf("metadata lost: %+v", effect)
+			}
+			return
+		}
+	}
+	t.Fatal("fixture did not reach authoritative catalog")
 }

@@ -264,6 +264,7 @@ type Programming struct {
 type Macro struct {
 	ID                  byte        `json:"id"`
 	Name                string      `json:"name"`
+	Description         string      `json:"description,omitempty"`
 	Mode                string      `json:"mode,omitempty"`
 	Category            string      `json:"category,omitempty"`
 	Icon                string      `json:"icon,omitempty"`
@@ -943,6 +944,9 @@ func (value Config) Validate() error {
 		}
 		if (macro.BoardProfileKey == "") != (macro.BoardProfileMode == "") {
 			return fmt.Errorf("macros[%d] board_profile_key and board_profile_mode must be set together", index)
+		}
+		if len(macro.Description) > 256 || !printableASCII(macro.Description) {
+			return fmt.Errorf("macros[%d].description must be at most 256 printable ASCII bytes", index)
 		}
 		if len(macro.Category) > 64 || !printableASCII(macro.Category) {
 			return fmt.Errorf("macros[%d].category must be at most 64 printable ASCII bytes", index)

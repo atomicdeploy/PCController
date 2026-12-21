@@ -93,11 +93,13 @@ type PageAction struct {
 	SelectionOffset   int // Non-zero requires an adjacent selected row (reorder).
 }
 type Page struct {
-	Title   string
-	Fields  []Field
-	Columns []string
-	Rows    [][]string
-	Actions []PageAction
+	ClipboardText, ClipboardPreview, ClipboardRevision string
+	ClipboardCommitted                                 bool
+	Title                                              string
+	Fields                                             []Field
+	Columns                                            []string
+	Rows                                               [][]string
+	Actions                                            []PageAction
 	// RowValues binds editors to stable row identities, never visual indices.
 	RowValues map[string]map[string]string
 	// DraftBaseline retains the authoritative values of drafts carried across

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -252,5 +253,49 @@ func stopHost(t *testing.T, host *Host) {
 	defer cancel()
 	if err := host.Stop(ctx); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The embedded coordinator used by Pealayer shares the same persistent catalog
+// and RPC as the standalone controller. No link, discovery or board is started.
+func TestClipboardEmbeddedHostOffline(t *testing.T) {
+	h := newTestHost(t, Options{DataRoot: t.TempDir(), Branding: Branding{AppID: uniqueAppID(t)}, DisableAutoConnect: true, DisableNative: true})
+	if err := h.Start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer stopHost(t, h)
+	fixture, err := os.ReadFile("../internal/control/testdata/infernal-cinema-effects.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var current struct {
+		ETag string `json:"etag"`
+	}
+	if err := h.Call(context.Background(), "controller.effects.library.get", map[string]any{}, &current); err != nil {
+		t.Fatal(err)
+	}
+	params := map[string]any{"library": json.RawMessage(fixture), "if_match": current.ETag, "mode": "append-preview"}
+	if err := h.Call(context.Background(), "controller.effects.library.set", params, nil); err != nil {
+		t.Fatal(err)
+	}
+	client, err := h.Controller()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(client.Snapshot().Effects) != 0 {
+		t.Fatal("preview changed library")
+	}
+	params["mode"] = "append"
+	if err := h.Call(context.Background(), "controller.effects.library.set", params, nil); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := client.Snapshot()
+	if snapshot.Connected || len(snapshot.Effects) != 3 {
+		t.Fatalf("offline catalog not refreshed: effects=%d, connected=%v", len(snapshot.Effects), snapshot.Connected)
+	}
+	for _, effect := range snapshot.Effects {
+		if effect.Category != "Infernal Cinema" || effect.Description == "" {
+			t.Fatalf("missing imported metadata: %+v", effect)
+		}
 	}
 }

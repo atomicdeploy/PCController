@@ -217,6 +217,97 @@ func (s *Shell) openControllerFormObserved(key string, observe func(*walk.Dialog
 		timeline = nil
 		_ = dialog.SetTitle(s.nativeText(next.Title) + " — " + s.controller.Title)
 		_ = heading.SetText(strings.ReplaceAll(s.nativeText(next.Title), "&", "&&"))
+		clipboardPage := key == "effect-library" || key == "programs"
+		clipboardAction := func(id string) {
+			if !clipboardPage || busy || s.controller.SubmitPage == nil {
+				return
+			}
+			enabled := false
+			for _, action := range page.Actions {
+				if action.ID == id && action.Enabled {
+					enabled = true
+					break
+				}
+			}
+			if !enabled {
+				return
+			}
+			values := map[string]string{}
+			if table != nil {
+				var refs []string
+				for _, index := range table.SelectedIndexes() {
+					if index >= 0 && index < len(page.Rows) {
+						refs = append(refs, page.Rows[index][0])
+					}
+				}
+				values["selected_references"] = strings.Join(refs, "\n")
+				index := table.CurrentIndex()
+				if index >= 0 && index < len(page.Rows) {
+					values["selected"] = page.Rows[index][0]
+				}
+			}
+			if id == "clipboard-preview" {
+				if dirty {
+					status.SetText("Save or close the current draft before pasting effects.")
+					return
+				}
+				var err error
+				values["clipboard_text"], err = walk.Clipboard().Text()
+				if err != nil {
+					status.SetText(err.Error())
+					return
+				}
+			}
+			busy = true
+			body.SetEnabled(false)
+			actionsBody.SetEnabled(false)
+			refreshButton.SetEnabled(false)
+			status.SetText("")
+			go func() {
+				requestCtx, done := context.WithTimeout(ctx, 30*time.Second)
+				defer done()
+				result, err := s.controller.SubmitPage(requestCtx, key, id, values)
+				dialog.Synchronize(func() {
+					if closed {
+						return
+					}
+					if err == nil && result.ClipboardPreview != "" {
+						if confirmClipboardPreview(dialog, result.ClipboardPreview) {
+							values["clipboard_revision"] = result.ClipboardRevision
+							go func() {
+								commitCtx, cancelCommit := context.WithTimeout(ctx, 30*time.Second)
+								defer cancelCommit()
+								_, commitErr := s.controller.SubmitPage(commitCtx, key, "clipboard-commit", values)
+								dialog.Synchronize(func() {
+									if closed {
+										return
+									}
+									busy = false
+									body.SetEnabled(true)
+									actionsBody.SetEnabled(true)
+									refreshButton.SetEnabled(true)
+									if commitErr != nil {
+										status.SetText(commitErr.Error())
+										return
+									}
+									load()
+								})
+							}()
+							return
+						}
+					} else if err == nil && result.ClipboardText != "" {
+						err = walk.Clipboard().SetText(result.ClipboardText)
+					}
+					busy = false
+					body.SetEnabled(true)
+					actionsBody.SetEnabled(true)
+					refreshButton.SetEnabled(true)
+					if err != nil {
+						status.SetText(err.Error())
+					}
+				})
+			}()
+		}
 		children := []d.Widget{}
 		if len(next.Columns) > 0 {
 			appearance, _ := winfx.ResolveAppearance(s.Config().UI.Theme)
@@ -242,7 +333,16 @@ func (s *Shell) openControllerFormObserved(key string, observe func(*walk.Dialog
 			if len(next.Timeline) > 0 {
 				minimumHeight, maximumHeight = 100, 140
 			}
-			children = append(children, d.TableView{AssignTo: &table, Columns: columns, Model: tableModel, LastColumnStretched: true, ColumnsSizable: true, MinSize: d.Size{Height: minimumHeight}, MaxSize: d.Size{Height: maximumHeight}, StretchFactor: 1})
+			children = append(children, d.TableView{AssignTo: &table, Columns: columns, Model: tableModel, MultiSelection: clipboardPage, OnKeyDown: func(k walk.Key) {
+				if walk.ModifiersDown()&walk.ModControl != 0 {
+					if k == walk.KeyC {
+						clipboardAction("clipboard-copy-selected")
+					}
+					if k == walk.KeyV {
+						clipboardAction("clipboard-preview")
+					}
+				}
+			}, LastColumnStretched: true, ColumnsSizable: true, MinSize: d.Size{Height: minimumHeight}, MaxSize: d.Size{Height: maximumHeight}, StretchFactor: 1})
 		}
 		if len(next.Timeline) > 0 {
 			selectedKey := func() string {
@@ -480,6 +580,10 @@ func (s *Shell) openControllerFormObserved(key string, observe func(*walk.Dialog
 			}
 			buttons = append(buttons, d.PushButton{AssignTo: &button, Column: len(buttons), Text: s.nativeText(action.Label), Enabled: action.Enabled, MinSize: d.Size{Width: 96, Height: 32}, MaxSize: d.Size{Width: 240, Height: 32}, OnClicked: func() {
 				action := action
+				if strings.HasPrefix(action.ID, "clipboard-") {
+					clipboardAction(action.ID)
+					return
+				}
 				for _, current := range page.Actions {
 					if controllerFormActionSlot(key, current.ID) == slot {
 						action = current
@@ -1018,4 +1122,17 @@ func controllerFormFieldVisible(field presentation.Field, values map[string]stri
 		}
 	}
 	return false
+}
+
+func confirmClipboardPreview(owner walk.Form, preview string) bool {
+	var dialog *walk.Dialog
+	var accept, cancel *walk.PushButton
+	spec := d.Dialog{AssignTo: &dialog, Title: "Paste effects — preview", MinSize: d.Size{Width: 440, Height: 300}, Size: d.Size{Width: 640, Height: 420}, Layout: d.VBox{Spacing: 12}, CancelButton: &cancel, Children: []d.Widget{
+		d.TextEdit{Text: preview, ReadOnly: true, VScroll: true, StretchFactor: 1},
+		d.Composite{Layout: d.HBox{}, Children: []d.Widget{d.HSpacer{}, d.PushButton{AssignTo: &accept, Text: "Import effects", OnClicked: func() { dialog.Accept() }}, d.PushButton{AssignTo: &cancel, Text: "Cancel", OnClicked: func() { dialog.Cancel() }}}},
+	}}
+	if err := spec.Create(owner); err != nil {
+		return false
+	}
+	return dialog.Run() == walk.DlgCmdOK
 }

@@ -30,8 +30,8 @@ func (service *Service) updateEffectLibrary(raw json.RawMessage) (any, error) {
 	if err := decodeStrictParams(raw, &params); err != nil {
 		return nil, &RPCError{Code: -32602, Message: err.Error()}
 	}
-	if params.Library == nil || len(params.IfMatch) != 64 || (params.Mode != "merge" && params.Mode != "replace") {
-		return nil, errors.New("library, current if_match and merge/replace mode are required")
+	if params.Library == nil || len(params.IfMatch) != 64 || (params.Mode != "merge" && params.Mode != "replace" && params.Mode != "append" && params.Mode != "append-preview") {
+		return nil, errors.New("library, current if_match and merge/replace/append/append-preview mode are required")
 	}
 	if service.UpdateHostConfig == nil {
 		return nil, errors.New("persistent host configuration is unavailable")
@@ -40,6 +40,30 @@ func (service *Service) updateEffectLibrary(raw json.RawMessage) (any, error) {
 	current := effectLibraryFor(currentConfig)
 	if current.ETag != params.IfMatch {
 		return nil, errors.New("effect library changed; refresh before saving")
+	}
+	if params.Mode == "append" || params.Mode == "append-preview" {
+		preview, err := control.PrepareClipboardEffects(currentConfig, *params.Library)
+		if err != nil {
+			return nil, err
+		}
+		if params.Mode == "append-preview" {
+			return effectLibrarySettings{Library: preview, ETag: current.ETag}, nil
+		}
+		err = service.UpdateHostConfig(func(config *appconfig.Config) error {
+			if effectLibraryFor(*config).ETag != params.IfMatch {
+				return errors.New("effect library changed during save; preview again")
+			}
+			prepared, err := control.PrepareClipboardEffects(*config, *params.Library)
+			if err != nil {
+				return err
+			}
+			return control.ImportEffectLibrary(prepared, false, func(change func(*appconfig.Config) error) error { return change(config) })
+		})
+		if err != nil {
+			return nil, err
+		}
+		service.Client.EmitHostEvent("effects.changed", "Effects added to library")
+		return effectLibraryFor(service.persistentHostConfig()), nil
 	}
 	// Prepare and validate without touching the store. Even a no-op must be a
 	// valid document, and unrelated host configuration remains untouched.

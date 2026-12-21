@@ -61,6 +61,7 @@ func (p nativePages) loadNativeEffectLibrary(ctx context.Context) (desktop.Page,
 		}
 	}
 	page.Actions = []desktop.PageAction{{ID: "import", Label: "Import library", Section: "Import", Enabled: !p.preview, Confirm: true}, {ID: "export", Label: "Export library", Section: "Export", Enabled: !p.preview}, {ID: "group-update", Label: "Update folder", Section: "Folders", Enabled: !p.preview && len(names) > 0, Confirm: true}}
+	page.Actions = append(page.Actions, nativeClipboardActions(!p.preview)...)
 	return page, nil
 }
 
@@ -174,6 +175,9 @@ func (p nativePages) submitNativeEffectLibrary(ctx context.Context, action strin
 	if p.preview {
 		return desktop.Page{}, errors.New("preview cannot import effect libraries")
 	}
+	if strings.HasPrefix(action, "clipboard-") {
+		return p.nativeEffectClipboard(ctx, action, v)
+	}
 	current, err := p.readNativeEffectLibrary(ctx)
 	if err != nil {
 		return desktop.Page{}, err
@@ -221,4 +225,84 @@ func (p nativePages) submitNativeEffectLibrary(ctx context.Context, action strin
 		section = "Folders"
 	}
 	return preserveNativeFields(page, v, func(f desktop.Field) bool { return f.Section != section }), nil
+}
+
+func nativeClipboardActions(enabled bool) []desktop.PageAction {
+	return []desktop.PageAction{
+		{ID: "clipboard-copy-one", Label: "Copy Effect to Clipboard", Enabled: enabled, SelectionRequired: true},
+		{ID: "clipboard-copy-selected", Label: "Copy Selected Effects", Enabled: enabled, SelectionRequired: true},
+		{ID: "clipboard-copy-all", Label: "Copy All User Effects", Enabled: enabled},
+		{ID: "clipboard-preview", Label: "Paste Effects from Clipboard", Enabled: enabled},
+	}
+}
+
+func (p nativePages) nativeEffectClipboard(ctx context.Context, action string, values map[string]string) (desktop.Page, error) {
+	current, err := p.readNativeEffectLibrary(ctx)
+	if err != nil {
+		return desktop.Page{}, err
+	}
+	if strings.HasPrefix(action, "clipboard-copy-") {
+		library := current.Library
+		if action != "clipboard-copy-all" {
+			selected := map[string]bool{}
+			if action == "clipboard-copy-one" {
+				selected[values["selected"]] = true
+			} else {
+				for _, ref := range strings.Split(values["selected_references"], "\n") {
+					if ref != "" {
+						selected[ref] = true
+					}
+				}
+			}
+			filtered := control.EffectLibrary{Groups: map[string]appconfig.EffectGroup{}}
+			for _, effect := range library.Effects {
+				if selected[effect.Reference] {
+					filtered.Effects = append(filtered.Effects, effect)
+					if group, ok := library.Groups[effect.Category]; ok {
+						filtered.Groups[effect.Category] = group
+					}
+				}
+			}
+			if len(filtered.Effects) != len(selected) {
+				return desktop.Page{}, errors.New("effect selection changed; select current effects again")
+			}
+			library = filtered
+		}
+		if len(library.Effects) == 0 {
+			return desktop.Page{}, errors.New("select at least one current user effect")
+		}
+		encoded, err := json.MarshalIndent(library, "", "  ")
+		return desktop.Page{ClipboardText: string(encoded)}, err
+	}
+	raw := json.RawMessage(values["clipboard_text"])
+	if len(raw) == 0 || len(raw) > 2<<20 || !json.Valid(raw) {
+		return desktop.Page{}, errors.New("clipboard must contain a valid effects.json document up to 2 MiB")
+	}
+	mode, revision := "append-preview", current.ETag
+	if action == "clipboard-commit" {
+		mode, revision = "append", values["clipboard_revision"]
+	}
+	var result nativeEffectLibrary
+	if err := p.call(ctx, "controller.effects.library.set", map[string]any{"library": raw, "if_match": revision, "mode": mode}, &result); err != nil {
+		return desktop.Page{}, err
+	}
+	if mode == "append-preview" {
+		var original control.EffectLibrary
+		if err := json.Unmarshal(raw, &original); err != nil {
+			return desktop.Page{}, err
+		}
+		if len(result.Library.Effects) != len(original.Effects) {
+			return desktop.Page{}, errors.New("invalid preview response")
+		}
+		var preview strings.Builder
+		for i, effect := range result.Library.Effects {
+			fmt.Fprintf(&preview, "%s", effect.Name)
+			if original.Effects[i].Name != effect.Name {
+				fmt.Fprintf(&preview, " (from %s)", original.Effects[i].Name)
+			}
+			fmt.Fprintf(&preview, " — %s · %s · %s · %d ms\n", effect.Reference, effect.Category, effect.Kind, effect.DurationMS)
+		}
+		return desktop.Page{ClipboardPreview: preview.String(), ClipboardRevision: result.ETag}, nil
+	}
+	return desktop.Page{ClipboardCommitted: true}, nil
 }
