@@ -57,7 +57,8 @@ jobs:
             target: macOS-Apple-Silicon
             windows: false
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # Homebrew builds the Intel macOS dependencies from source, including CMake and Boost.
+    timeout-minutes: ${{ matrix.runner == 'macos-15-intel' && 90 || 30 }}
     env:
       CGO_ENABLED: "1"
       FORCE_COLOR: "1"
