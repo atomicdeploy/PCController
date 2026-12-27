@@ -8,7 +8,7 @@ import 'package:pccontroller_mobile/firmware_page.dart';
 
 import 'firmware_test.dart' show firmwareJob;
 
-class FirmwareApi extends PakarApi {
+class FirmwareApi extends BoardApi {
   Map<String, dynamic> observed = firmwareJob();
   int mutations = 0, reads = 0;
   bool loseProbe = false;

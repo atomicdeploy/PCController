@@ -91,10 +91,10 @@ copyright 2015 The Vazirmatn Project Authors.
 ### Native Flutter controller scaffold and artwork
 
 `mobile/` retains the tracked Android/Flutter scaffold and reference screens
-from [PakarController](https://github.com/atomicdeploy/PakarController), commit
+from [BoardController](https://github.com/atomicdeploy/BoardController), commit
 `6dfc3e72ca0264242325f76b7fba04dec1f38fe2`. New PCController/Pealayer transport
 and UI code uses the paired current host contracts. Donor MIT terms remain in
-`mobile/PAKAR-LICENSE`; this does not relicense its fonts or claim full parity.
+`mobile/BOARD-LICENSE`; this does not relicense its fonts or claim full parity.
 
 The public Pealayer icon is from [Pealayer](https://github.com/ToghrolTP/pealayer),
 commit `00687b16a70217963794bc2d867160f3fbcd5e65`, with retained MIT notice in

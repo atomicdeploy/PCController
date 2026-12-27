@@ -156,7 +156,7 @@ class SettingsWrite {
 class DeviceSettingsSession extends ChangeNotifier {
   DeviceSettingsSession(this.api, {required this.authorized})
     : owner = api.connectionRevision;
-  final PakarApi api;
+  final BoardApi api;
   final bool Function() authorized;
   final int owner;
   final drafts = <SettingsGroup, SettingsDraft>{};

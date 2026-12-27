@@ -11,11 +11,11 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'models.dart';
 import 'unified/endpoint_address.dart';
 
-class PakarApi {
-  PakarApi({
+class BoardApi {
+  BoardApi({
     String baseUrl = 'http://ledboard.local',
     String user = 'admin',
-    String password = 'pakarcontroller',
+    String password = 'boardcontroller',
     http.Client? client,
     this.discovery,
   }) : _client = client ?? http.Client(),
@@ -73,8 +73,8 @@ class PakarApi {
   Map<String, String> get _writeHeaders => {
     ..._headers,
     if (_verifiedBoard != null && _verifiedBoot != null) ...{
-      'X-Pakar-Board': _verifiedBoard!,
-      'X-Pakar-Boot': _verifiedBoot!,
+      'X-Board-Board': _verifiedBoard!,
+      'X-Board-Boot': _verifiedBoot!,
     },
   };
 

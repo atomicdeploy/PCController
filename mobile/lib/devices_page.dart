@@ -196,12 +196,12 @@ class _DevicesPageState extends State<DevicesPage> {
         children: [
           FilledButton.icon(
             onPressed: () => edit(),
-            icon: const Icon(PakarIcons.link),
+            icon: const Icon(BoardIcons.link),
             label: const Text('Add local / remote device'),
           ),
           OutlinedButton.icon(
             onPressed: busy ? null : scan,
-            icon: const Icon(PakarIcons.radio),
+            icon: const Icon(BoardIcons.radio),
             label: const Text('Discover'),
           ),
         ],
@@ -217,8 +217,8 @@ class _DevicesPageState extends State<DevicesPage> {
           child: ListTile(
             leading: Icon(
               d.location == DeviceLocation.remote
-                  ? PakarIcons.cloud
-                  : PakarIcons.circuitry,
+                  ? BoardIcons.cloud
+                  : BoardIcons.circuitry,
             ),
             title: Text(d.name),
             subtitle: Text(
@@ -268,7 +268,7 @@ class _DevicesPageState extends State<DevicesPage> {
       for (final d in found)
         Card(
           child: ListTile(
-            leading: const Icon(PakarIcons.broadcast),
+            leading: const Icon(BoardIcons.broadcast),
             title: Text(d.name, maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text('${d.endpoint} · ${d.protocol} · unverified'),
             trailing: OutlinedButton(

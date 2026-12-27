@@ -39,7 +39,7 @@ void main() {
       {'mqtt_port': 0},
       {'telemetry_seconds': 3601},
       {'mqtt_host': 'https://example.invalid'},
-      {'mqtt_base_topic': 'pakar/#'},
+      {'mqtt_base_topic': 'board/#'},
       {'websocket_path': 'path'},
       {'mqtt_user': 'quote"'},
       {'websocket_path': r'/back\slash'},
@@ -91,7 +91,7 @@ void main() {
       () async {
         var saved = Map<String, dynamic>.from(simulatedCloud), posts = 0;
         Map<String, String>? posted;
-        final api = PakarApi(
+        final api = BoardApi(
           client: MockClient((request) async {
             if (request.url.path.endsWith('/status')) {
               return http.Response(jsonEncode(peerFixture().json), 200);
@@ -163,7 +163,7 @@ void main() {
     );
   }
   test('Keep omits secret keys; Replace/Clear and network open choice have distinct wire semantics', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (request) async => http.Response(
           jsonEncode(
@@ -205,7 +205,7 @@ void main() {
     'Late read cannot overwrite a newer read, disposed owner or write epoch',
     () async {
       final replies = <Completer<http.Response>>[];
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((_) {
           final reply = Completer<http.Response>();
           replies.add(reply);
@@ -238,7 +238,7 @@ void main() {
   test('Changed owner or lost ACK cannot dispatch a previously authorized settings POST', () async {
     var authorized = true, posts = 0;
     final preflight = Completer<http.Response>();
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') {
           posts++;

@@ -18,8 +18,8 @@ DeviceStatus peerFixture({
   String kind = 'table',
   String hostname = 'ledboard',
   bool displayAck = true,
-  String title = 'Pakar Table',
-  String application = 'pakar-table',
+  String title = 'Board Table',
+  String application = 'board-table',
 }) => DeviceStatus({
   'hostname': hostname,
   'mode': 'cell',

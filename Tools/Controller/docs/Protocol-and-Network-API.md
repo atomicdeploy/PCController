@@ -70,7 +70,7 @@ Frames are COBS encoded and terminated by `0x00`. The decoded frame is:
 ```text
 offset  type          meaning
 0       u8            magic = 0xA5
-1       u8            fixed native namespace discriminator (1; Pakar uses 0)
+1       u8            fixed native namespace discriminator (1; Board uses 0)
 2       u8            opcode
 3       u8            sequence
 4       u8            payload length, 0..48
@@ -82,7 +82,7 @@ CRC uses polynomial `0x07`, initial value `0x00`, over every decoded byte
 before the CRC. Multi-byte values are little-endian.
 
 The MCU and host require canonical magic, bounded length, CRC and the fixed
-native namespace discriminator1. Pakar's discriminator0 is rejected before
+native namespace discriminator1. Board's discriminator0 is rejected before
 dispatch: its0x11 means audio rather than PWM. There is no dialect guessing or
 fallback. This byte is not a firmware/API generation or feature selector.
 Known write operations validate a required semantic payload prefix and ignore

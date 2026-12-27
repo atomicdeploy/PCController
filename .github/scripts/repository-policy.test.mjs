@@ -127,11 +127,11 @@ test("API explorer dependency provenance does not exempt product source", () => 
 test("controller convergence permits only the two reviewed repositories", () => {
   const path = "docs/Controller-Convergence.md";
   const context = { repository: "atomicdeploy/PCController" };
-  for (const repository of ["atomicdeploy/PCController", "atomicdeploy/PakarController"]) {
+  for (const repository of ["atomicdeploy/PCController", "atomicdeploy/BoardController"]) {
     assert.deepEqual(privacyFindings(path, `https://github.com/${repository}/issues/1`, context), []);
   }
   assert.equal(privacyFindings(path, "https://github.com/other/unreviewed", context)[0].kind, "unreviewed repository reference");
-  assert.equal(privacyFindings("docs/other.md", "https://github.com/atomicdeploy/PakarController", context)[0].kind, "unreviewed repository reference");
+  assert.equal(privacyFindings("docs/other.md", "https://github.com/atomicdeploy/BoardController", context)[0].kind, "unreviewed repository reference");
   assert.equal(privacyFindings(path, "C:\\Users\\Private\\secret", context)[0].kind, "private path");
 });
 
@@ -158,7 +158,7 @@ test("mobile donor documentation and font notice retain narrow public provenance
   const context = { repository: "atomicdeploy/PCController" };
   for (const [path, repository] of [
     ["mobile/assets/fonts/Vazirmatn-OFL.txt", "rastikerdar/vazirmatn"],
-    ["mobile/PAKAR-README.md", "atomicdeploy/PakarController"],
+    ["mobile/BOARD-README.md", "atomicdeploy/BoardController"],
   ]) {
     assert.deepEqual(privacyFindings(path, `https://github.com/${repository}`, context), []);
     assert.equal(privacyFindings(path, "https://github.com/other/unreviewed", context)[0].kind, "unreviewed repository reference");

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 /// Actual PCController peripheral-availability.ts ready AND advertised rule,
-/// adapted through Pakar's living capability manifest (capabilities.rs).
+/// adapted through Board's living capability manifest (capabilities.rs).
 /// No table, peripheral or application identity is inferred from pixel counts.
 class PeerContext {
   PeerContext._(
@@ -119,8 +119,8 @@ class PeerContext {
   }
 
   String get title => known
-      ? '${application?.title ?? 'PakarController'} · $name · $hostname.local'
-      : 'PakarController';
+      ? '${application?.title ?? 'BoardController'} · $name · $hostname.local'
+      : 'BoardController';
 }
 
 const knownFeatures = {

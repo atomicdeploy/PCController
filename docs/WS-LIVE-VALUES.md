@@ -15,7 +15,7 @@ Known consumers audited/updated:
 | Native hostbridge, mirrors, UDP, Socket.IO | Shared Go runtime publication; WS and Socket.IO use the same event-stream worker. No independent client polling implementation added. |
 | Pealayer native/Web | Separate coordinated change consumes complete calibrated PWM/snapshot facts, fences owners, invalidates hardware cache and releases Web drafts when actual newer observations arrive. |
 | Pealayer typed relay | Request/response route remains bounded fallback; no invented controller subscription on player WS and no recursive proxy. |
-| Legacy Pakar/ESP mobile transport | Different protocol/business domain, unchanged. |
+| Legacy Board/ESP mobile transport | Different protocol/business domain, unchanged. |
 
 Validation: selected stable-path Go tests in five packages include two real loopback WS clients and reconnect baseline, per-domain quiet final values, RGB timer ownership and TUI coalescing. Offline SDK snapshot decoder regression passes. PC Web 30 focused tests and TypeScript pass. Flutter 16 focused push/event/PWM/recovery/front-panel scroll checks and analyzer pass. Pealayer complete-push ownership/calibration Rust test, Web draft checks and TypeScript pass. Shared native firmware objects compiled, UART unit and memory-only native stdio/TCP conformance passed. The running dev-host binary is owned elsewhere and was preserved; candidate linked to a project-owned build-programs path.
 

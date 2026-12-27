@@ -12,7 +12,7 @@ An embedded Go/C host also needs its host-integrations option enabled.
 In the local Web UI, open **Advanced → Messages, discovery & history → MQTT**.
 Enter an `mqtts://broker.example:8883` URL and a unique topic prefix, such as
 `pccontroller/cinema`. The prefix is the complete per-device path. For existing
-broker naming conventions it can be set to a Pakar-style path; do not give two
+broker naming conventions it can be set to a Board-style path; do not give two
 live controllers the same prefix. The username is optional. Use an `os:` or
 `env:` password reference; the password itself is never returned or stored in
 the host configuration. The CA bundle field optionally adds local PEM trust
@@ -98,7 +98,7 @@ writes are catalog relay/PWM setpoint actions (`controller.action.invoke`),
 `controller.menu.jump` and `controller.illumination.set`. They use the
 same owner, playback and safety path as local commands. Raw opcodes, arbitrary
 shell commands, motion, reset, firmware installation, host settings, and
-cross-peer pivots are deliberately not available on MQTT. Pakar-specific
+cross-peer pivots are deliberately not available on MQTT. Board-specific
 cell/snake commands target different hardware and are not PCController aliases.
 
 Receipts echo `request_id`, `board_id`, and `boot_id`, and contain

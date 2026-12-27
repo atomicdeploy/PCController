@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'go_commands.dart';
 
-/// PakarController's deliberate, peer-bound probe adapted to a linear strip.
+/// BoardController's deliberate, peer-bound probe adapted to a linear strip.
 /// These bytes are requested output, not optical or board RGB readback.
 List<int> pixelProbe(int count,int index,List<int> rgb) {
   if(count<1||count>100||index<0||index>=count||rgb.length!=3||rgb.any((v)=>v<0||v>255))throw ArgumentError('Invalid pixel probe');

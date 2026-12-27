@@ -5,7 +5,7 @@ presets, Fade/Pulse envelopes and an offline pixel preview. Unapplied technical
 JSON disables typed editing; invalid programs prevent saving. Strip preview uses
 the current `effect play ID COUNT FPS` command, matching native Pealayer.
 
-Manual diagnostics adapt PakarController's deliberate full-frame probe contract
+Manual diagnostics adapt BoardController's deliberate full-frame probe contract
 to a linear 1–100-pixel strip. Opening, selecting and moving the cursor never
 publishes. Each lit probe consumes one arm bound to the selected peer; the arm
 expires after 30 seconds. Connection changes revoke it. Off and each subsequent
@@ -18,7 +18,7 @@ Continuous animations retain their configure-once path and existing pacing.
 This host change must be deployed with the diagnostics clients.
 
 PCController's current AVR contract does not expose RGB frame readback. These
-controls therefore report command acknowledgement, not PakarController-style
+controls therefore report command acknowledgement, not BoardController-style
 board RGB observations or optical verification. Unknown physical output remains
 unknown until the operator checks it; source tests do not establish that result.
 

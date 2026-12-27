@@ -17,7 +17,7 @@ import 'unified/app_upgrade.dart';
 import 'unified/peer_upgrades.dart';
 import 'unified/pwm_control.dart';
 import 'unified/relay_style.dart';
-import 'pakar_reference.dart' show SevenSegmentPreview;
+import 'board_reference.dart' show SevenSegmentPreview;
 import 'unified/transport.dart';
 import 'unified/effect_editor.dart';
 import 'unified/strip_designer.dart';

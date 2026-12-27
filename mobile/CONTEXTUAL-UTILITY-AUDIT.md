@@ -38,7 +38,7 @@ real transports, physical behavior and human design acceptance.
 | Requirement | Source evidence | Current acceptance |
 |---|---|---|
 | Unified activities | workspace_chrome.dart Live/Channels/Panel/Studio/Devices/Firmware/Events; one selected board/player context | Phone/tablet fixtures; human acceptance open |
-| Palettes/branding | preferences.dart Digitalogic/Pealayer/Pakar/Amber/custom, Pastel/Vibrant; setTask native task title/icon/color | Source inspected; actual OS switching open |
+| Palettes/branding | preferences.dart Digitalogic/Pealayer/Board/Amber/custom, Pastel/Vibrant; setTask native task title/icon/color | Source inspected; actual OS switching open |
 | One/both launchers | Android manifest aliases target one MainActivity; PreferencesChannel enables destination before disabling old aliases with DONT_KILL_APP | Source inspected; real launcher acceptance open |
 | Android discovery | NsdManager DNS-SD/mDNS service browse/resolve, multicast lock/network callback; discovery.dart SSDP/MNDP parsing and read-only identity verification | Parser/source proof; real Android multicast open |
 | PCController discovery | internal/discovery DNS-SD/mDNS, SSDP and MNDP; public directory product/ports; hostbridge advertises configured protocols | Cafe public directory read below; transport-by-transport live acceptance open |

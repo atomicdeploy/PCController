@@ -83,11 +83,11 @@ void main() {
     expect(() => endpoint('http://host/api/rpc'), throwsFormatException);
     expect(endpoint('  HOST:8787/ ').toString(), 'http://host:8787');
     expect(
-      PakarApi.normalizeEndpoint('۱۹۲.۱۶۸.۱.۲۰:۸۷۸۷'),
+      BoardApi.normalizeEndpoint('۱۹۲.۱۶۸.۱.۲۰:۸۷۸۷'),
       'http://192.168.1.20:8787',
     );
     expect(
-      () => PakarApi.normalizeEndpoint('host:65536'),
+      () => BoardApi.normalizeEndpoint('host:65536'),
       throwsFormatException,
     );
   });

@@ -7,17 +7,17 @@ import 'controller_dialog.dart';
 const channelIcons = <String, IconData>{
   'armchair': Icons.airline_seat_recline_normal,
   'lightbulb': Icons.lightbulb_outline,
-  'lightning': PakarIcons.lightning,
+  'lightning': BoardIcons.lightning,
   'power': Icons.power_settings_new,
   'fan': Icons.air,
   'speaker': Icons.speaker_outlined,
   'monitor': Icons.monitor,
-  'cpu': PakarIcons.cpu,
+  'cpu': BoardIcons.cpu,
   'thermometer': Icons.thermostat,
-  'gauge': PakarIcons.gauge,
-  'music-note': PakarIcons.musicNote,
-  'keyboard': PakarIcons.keyboard,
-  'radio': PakarIcons.radio,
+  'gauge': BoardIcons.gauge,
+  'music-note': BoardIcons.musicNote,
+  'keyboard': BoardIcons.keyboard,
+  'radio': BoardIcons.radio,
 };
 IconData channelIcon(Json control) =>
     channelIcons[control['icon']] ??

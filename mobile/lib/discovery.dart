@@ -49,7 +49,7 @@ class DeviceDiscovery {
               found.add(
                 DiscoveredDevice(
                   '${v['name']}',
-                  PakarApi.normalizeEndpoint(v['endpoint']),
+                  BoardApi.normalizeEndpoint(v['endpoint']),
                   'mDNS / DNS-SD',
                   product: '${v['product'] ?? ''}',
                 ),
@@ -252,7 +252,7 @@ DiscoveredDevice? parseSsdp(Uint8List packet, {String? source}) {
     if (source != null && InternetAddress.tryParse(u.host)?.address != source) {
       return null;
     }
-    final endpoint = PakarApi.normalizeEndpoint(
+    final endpoint = BoardApi.normalizeEndpoint(
       u.replace(path: '', query: null, fragment: null).toString(),
     );
     final product =
@@ -313,7 +313,7 @@ DiscoveredDevice? parseMndp(Uint8List packet, String source) {
     // Standard MNDP has no API port. This vendor extension never assumes 80.
     return DiscoveredDevice(
       name,
-      PakarApi.normalizeEndpoint('http://$source:$port'),
+      BoardApi.normalizeEndpoint('http://$source:$port'),
       'MNDP',
       product: product,
     );

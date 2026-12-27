@@ -10,7 +10,7 @@ const simulatedCloud = <String, dynamic>{
   'mqtt_host': 'mqtt.example.invalid',
   'mqtt_port': 8883,
   'mqtt_user': 'fixture',
-  'mqtt_base_topic': 'pakar/fixture',
+  'mqtt_base_topic': 'board/fixture',
   'mqtt_password_set': true,
   'websocket_enabled': false,
   'websocket_tls': true,

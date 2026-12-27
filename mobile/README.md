@@ -2,7 +2,7 @@
 
 An independently packaged Flutter Android phone/tablet app with PCController
 and Pealayer activities in one workspace. It is a native Flutter surface.
-PakarController remains a separate project and Android installation.
+BoardController remains a separate project and Android installation.
 
 ## Activities
 
@@ -32,7 +32,7 @@ workspace. The connection strip uses one Connect, Cancel connection or Disconnec
 action per peer. Unavailable-only cards and dormant remote token inputs are omitted.
 
 Preferences select System/Light/Dark, layout, density, Digitalogic/Pealayer/
-original PakarController/Amber palettes or a custom color seed. Branding updates
+original BoardController/Amber palettes or a custom color seed. Branding updates
 the app title and Android task icon/title. One or both launcher aliases may be
 enabled; both open the same unified workspace. The app's own UID applies aliases
 without restarting it. Native task/launcher behavior still requires device checks.
@@ -175,7 +175,7 @@ acceptance remain separate. Full CI/test-suite waits are not required for this
 iteration; retain those acceptance gaps rather than claiming production-ready.
 
 See [provenance](PROVENANCE.md) and [acceptance](ACCEPTANCE.md). The reference
-Pakar screens are retained in source/tests but are not the shipped entrypoint.
+Board screens are retained in source/tests but are not the shipped entrypoint.
 Their ESP protocol is not an alias for PCController. Native offline authoring
 does not imply direct Android USB/Bluetooth firmware ownership or an embedded
 Go/Rust host; those are explicitly separate unfinished work.

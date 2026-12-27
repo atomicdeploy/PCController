@@ -1,9 +1,9 @@
-# PakarController convergence and MCU portability
+# BoardController convergence and MCU portability
 
 Linked work: [PCController#702](https://github.com/atomicdeploy/PCController/issues/702)
-and [PakarController#41](https://github.com/atomicdeploy/PakarController/issues/41).
-The detailed comparison and phased decision live in PakarController's
-[TRANSPORT-CONVERGENCE.md](https://github.com/atomicdeploy/PakarController/blob/main/docs/TRANSPORT-CONVERGENCE.md).
+and [BoardController#41](https://github.com/atomicdeploy/BoardController/issues/41).
+The detailed comparison and phased decision live in BoardController's
+[TRANSPORT-CONVERGENCE.md](https://github.com/atomicdeploy/BoardController/blob/main/docs/TRANSPORT-CONVERGENCE.md).
 Existing issues103/227/18/125/375 retain their firmware/MCU/contract ownership.
 
 ## This source checkpoint
@@ -15,7 +15,7 @@ The host UDP encoder additionally enforces the same full nonfinal-fragment rule
 as its decoder. Shared framing fixtures and native/UDP regressions exercise the
 actual implementations without contacting hardware or opening LAN listeners.
 
-Do not attach a Pakar native protocol as PCController's by discarding its envelope
+Do not attach a Board native protocol as PCController's by discarding its envelope
 checks. A5/COBS/CRC and48-byte buffers are common, but opcode0x11 means different
 things, and HELLO/status/settings/timed receipts/storage have distinct semantics.
 Future convergence uses a living capability/service contract, not version-selected
@@ -26,7 +26,7 @@ The opcode follow-up now owns both namespace allocations in
 Project/ProtocolContract.json. The portable generator emits the actual C++, Go,
 Rust and Dart views; consumer imports are pinned to exact canonical source bytes
 and commit. Independent published-allocation fixtures and CI base comparisons
-reject renumbering, removal or reuse. Fixed A5/1 native versus A5/0 Pakar admission
+reject renumbering, removal or reuse. Fixed A5/1 native versus A5/0 Board admission
 is mandatory before dispatch; no fallback reinterprets one namespace as the other.
 Unknown optional operations inside the correct namespace remain supported by the
 normal Unsupported path. This does not unify the distinct payload semantics.
