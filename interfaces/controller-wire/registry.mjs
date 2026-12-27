@@ -127,13 +127,13 @@ export function validateContract(contract) {
   if (envelope.magic !== 0xA5 || envelope.reserved !== 1 || envelope.maximumPayload !== 48) {
     throw new Error("the published native envelope must remain A5/reserved-1/48-byte payload");
   }
-  const peer = contract.pakar;
+  const peer = contract.board;
   if (!peer || !peer.envelope || peer.envelope.magic !== envelope.magic ||
       peer.envelope.reserved !== 0 || peer.envelope.maximumPayload !== 48 ||
       peer.envelope.rawFrameOverhead !== 6 || peer.envelope.maximumEncodedFrameOverhead !== 2)
-    throw new Error("Pakar requires its fixed A5/reserved-0/48-byte envelope; no dialect fallback");
-  validateRegistry(peer.opcodes, "pakar.opcodes", ["wireName"]);
-  validateRegistry(peer.errors, "pakar.errors", []);
+    throw new Error("Board requires its fixed A5/reserved-0/48-byte envelope; no dialect fallback");
+  validateRegistry(peer.opcodes, "board.opcodes", ["wireName"]);
+  validateRegistry(peer.errors, "board.errors", []);
   return contract;
 }
 
@@ -279,7 +279,7 @@ export function renderGo(contract) {
 // editable output. Additions are allowed; removal, reuse and renumbering are not.
 export function validatePublishedBindings(contract, published) {
   validateContract(contract);
-  for (const [name, current] of [["controller", contract], ["pakar", contract.pakar]]) {
+  for (const [name, current] of [["controller", contract], ["board", contract.board]]) {
     const previous = published[name];
     if (!previous) throw Error("Missing published namespace " + name);
     for (const [key, value] of Object.entries(previous.envelope))
@@ -300,9 +300,9 @@ export function validatePublishedBindings(contract, published) {
 const upper = name => name.replace(/^k(?=[A-Z])/, "").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
 const dartName = name => name.replace(/^k(?=[A-Z])/, "").replace(/^./, c => c.toLowerCase());
 const banner = "// Generated from PCController Project/ProtocolContract.json; DO NOT EDIT.\n";
-export function renderPakarCpp(contract) {
+export function renderBoardCpp(contract) {
   validateContract(contract);
-  const p = contract.pakar;
+  const p = contract.board;
   return banner + "#pragma once\n#include <stdint.h>\n\nnamespace BoardCore { namespace Protocol {\n" +
     "constexpr uint8_t kMagic = 0xA5;\nconstexpr uint8_t kReserved = 0;\nconstexpr uint8_t kMaximumPayload = 48;\n" +
     "constexpr uint8_t kRawOverhead = 6;\nconstexpr uint8_t kMaximumRaw = kMaximumPayload + kRawOverhead;\nconstexpr uint8_t kMaximumEncoded = kMaximumRaw + 2;\n\n" +
@@ -312,7 +312,7 @@ export function renderPakarCpp(contract) {
 }
 export function renderRust(contract) {
   validateContract(contract);
-  return banner + [["pakar", contract.pakar], ["controller", contract]].map(([name, ns]) =>
+  return banner + [["board", contract.board], ["controller", contract]].map(([name, ns]) =>
     "#[allow(dead_code)]\npub mod " + name + " {\n" +
     "    pub const MAGIC: u8 = 0x" + formatHex(ns.envelope.magic) + ";\n" +
     "    pub const RESERVED: u8 = " + ns.envelope.reserved + ";\n" +
@@ -322,7 +322,7 @@ export function renderRust(contract) {
 }
 export function renderDart(contract) {
   validateContract(contract);
-  return banner + [["Pakar", contract.pakar], ["Controller", contract]].map(([name, ns]) =>
+  return banner + [["Board", contract.board], ["Controller", contract]].map(([name, ns]) =>
     "abstract final class " + name + "Opcode {\n" +
     "  static const magic = " + ns.envelope.magic + ";\n" +
     "  static const reserved = " + ns.envelope.reserved + ";\n" +
@@ -334,7 +334,7 @@ export function renderDart(contract) {
 export function renderPowerShell(contract) {
   validateContract(contract);
   return "# Generated from PCController Project/ProtocolContract.json; DO NOT EDIT.\n" +
-    [["Pakar", contract.pakar], ["Controller", contract]].map(([name, ns]) =>
+    [["Board", contract.board], ["Controller", contract]].map(([name, ns]) =>
       "enum " + name + "Envelope { Magic = " + ns.envelope.magic + "; Reserved = " + ns.envelope.reserved +
       "; MaximumPayload = " + ns.envelope.maximumPayload + " }\n" +
       "enum " + name + "Opcode {\n" + ns.opcodes.map(r =>

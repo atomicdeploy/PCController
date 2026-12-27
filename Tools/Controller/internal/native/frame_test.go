@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// Shared with PakarController; valid wire bytes remain unchanged. A zero in a
+// Shared with BoardController; valid wire bytes remain unchanged. A zero in a
 // COBS data block is malformed even if a surrounding frame has a matching CRC.
 func TestSharedCOBSVectors(t *testing.T) {
 	var vectors struct {
@@ -137,7 +137,7 @@ func TestDecodeRejectsForeignProtocolBeforeOpcodeDispatch(t *testing.T) {
 			continue
 		}
 		raw[1] = byte(discriminator)
-		raw[2] = OpPWMSet // Also Pakar AUDIO_CUE: never reinterpret its payload.
+		raw[2] = OpPWMSet // Also Board AUDIO_CUE: never reinterpret its payload.
 		raw[len(raw)-1] = CRC8(raw[:len(raw)-1])
 		_, err := Decode(append(COBSEncode(raw), 0))
 		if !errors.Is(err, ErrWrongProtocol) {

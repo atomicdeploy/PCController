@@ -157,7 +157,7 @@ void UartProtocol::processEncodedFrame() {
   // in RX storage leaves raw_ available for nested ACK/error/response writes.
   const uint8_t rawLength = WireCodec::cobsDecode(
       receive_, receiveLength_, receive_, sizeof(receive_));
-  // This fixed envelope discriminator is not a version selector. Pakar uses
+  // This fixed envelope discriminator is not a version selector. Board uses
   // the same framing but a different command namespace (0x11 is audio, not PWM).
   // Reject another envelope before semantic dispatch; never guess/fall back.
   if (rawLength < RawOverhead || receive_[0] != Magic ||

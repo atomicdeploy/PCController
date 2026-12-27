@@ -40,6 +40,22 @@ async function checkOutput(path, expected) {
   }
 }
 
+// A protected base may predate the BoardController rename. Only the source
+// namespace and its matching Go symbol prefix moved. Compare every wire
+// value, reservation, envelope byte and remaining symbol against that base.
+export function protectedBindings(controller) {
+  const namespaces = Object.entries(controller).filter(([, value]) => value?.envelope);
+  if (namespaces.length !== 1) throw Error("Expected one board registry in protected base");
+  const [[name, board]] = namespaces;
+  if (name === "board") return {controller, board};
+  const prefix = name[0].toUpperCase() + name.slice(1);
+  const rename = row => {
+    if (!row.go.startsWith(prefix)) throw Error("Unexpected board symbol in protected base");
+    return {...row, go:"Board" + row.go.slice(prefix.length)};
+  };
+  return {controller, board:{...board, opcodes:board.opcodes.map(rename), errors:board.errors.map(rename)}};
+}
+
 // syncProtocolContract writes both checked-in target views, or verifies that a
 // clean checkout contains exactly the deterministic generator output.
 export async function syncProtocolContract({ check = false } = {}) {
@@ -58,8 +74,7 @@ export async function syncProtocolContract({ check = false } = {}) {
         previous = execFileSync("git", ["show", base + ":Project/ProtocolContract.json"], {cwd:root,encoding:"utf8"});
       }
       const published = JSON.parse(previous);
-      validatePublishedBindings(contract, {controller:published, pakar:published.pakar ??
-        {envelope:contract.pakar.envelope, opcodes:[], errors:[], reservedOpcodes:[]}});
+      validatePublishedBindings(contract, protectedBindings(published));
     }
   }
   const cpp = renderCpp(contract);
