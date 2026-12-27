@@ -87,7 +87,7 @@ class DiscoveryChannel(context: Context, messenger: BinaryMessenger) {
                 found.clear(); queue.clear(); resolving = false
                 try {
                     acquireLock()
-                    for (type in listOf("_pakarcontroller._tcp.", "_http._tcp.", "_pccontroller._tcp.", "_pealayer._tcp.", "_digitalogic._tcp.")) {
+                    for (type in listOf("_boardcontroller._tcp.", "_http._tcp.", "_pccontroller._tcp.", "_pealayer._tcp.", "_digitalogic._tcp.")) {
                         val listener = object: NsdManager.DiscoveryListener {
                             override fun onDiscoveryStarted(s: String) {}
                             override fun onDiscoveryStopped(s: String) {}

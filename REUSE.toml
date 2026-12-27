@@ -65,7 +65,7 @@ SPDX-FileCopyrightText = "2023 Romet Tagobert"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["mobile/lib/**", "mobile/android/**", "mobile/test/**", "mobile/PAKAR-LICENSE", "mobile/PAKAR-README.md", "mobile/lib/application_artwork.dart"]
+path = ["mobile/lib/**", "mobile/android/**", "mobile/test/**", "mobile/BOARD-LICENSE", "mobile/BOARD-README.md", "mobile/lib/application_artwork.dart"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 AtomicDeploy contributors", "2026 David Refoua and PCController contributors"]
 SPDX-License-Identifier = "MIT"

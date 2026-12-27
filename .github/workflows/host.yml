@@ -57,7 +57,8 @@ jobs:
             target: macOS-Apple-Silicon
             windows: false
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # Homebrew builds the Intel macOS dependencies from source, including CMake and Boost.
+    timeout-minutes: ${{ matrix.runner == 'macos-15-intel' && 90 || 30 }}
     env:
       CGO_ENABLED: "1"
       FORCE_COLOR: "1"
@@ -202,7 +203,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pccontroller-upx"
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' "$upx_url" -o "$RUNNER_TEMP/pccontroller-upx/upx.zip"
           printf '%s  %s\n' "$upx_sha" "$RUNNER_TEMP/pccontroller-upx/upx.zip" | sha256sum --check --strict
-          unzip -q "$RUNNER_TEMP/pccontroller-upx/upx.zip" -d "$RUNNER_TEMP/pccontroller-upx/extract"
+          mkdir -p "$RUNNER_TEMP/pccontroller-upx/extract"
+          (cd "$RUNNER_TEMP/pccontroller-upx/extract" && cmake -E tar xf ../upx.zip)
           upx_path="$(find "$RUNNER_TEMP/pccontroller-upx/extract" -iname upx.exe -type f -print -quit)"
           test -n "$upx_path"
           dirname "$upx_path" >> "$GITHUB_PATH"

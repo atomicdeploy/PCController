@@ -22,7 +22,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final secrets = TestSecrets()..fail = true;
     final settings = ConnectionPreferences(prefs, secrets: secrets);
-    final api = PakarApi();
+    final api = BoardApi();
     await expectLater(settings.restore(api), throwsStateError);
     expect(prefs.getString('password'), 'fixture-password');
     secrets.fail = false;

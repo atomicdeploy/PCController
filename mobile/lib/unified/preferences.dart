@@ -2,21 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../pakar_reference.dart' show studioDark;
+import '../installation_keys.dart';
+import '../board_reference.dart' show studioDark;
 import 'relay_style.dart';
 import 'controller_dialog.dart';
 
 const paletteSeeds = {
   'digitalogic': Color(0xff7166ce),
   'pealayer': Color(0xff719c42),
-  'pakar': Color(0xff68a7ff),
+  'board': Color(0xff68a7ff),
   'amber': Color(0xffb77416),
   'custom': Color(0xff7166ce),
 };
 const paletteNames = {
   'digitalogic': 'Digitalogic',
   'pealayer': 'Pealayer',
-  'pakar': 'PakarController',
+  'board': 'BoardController',
   'amber': 'Amber',
   'custom': 'Custom',
 };
@@ -71,7 +72,7 @@ class AppPreferences extends ChangeNotifier {
         outlineVariant: Color(dark ? 0xff3c3c40 : 0xffdddddf),
       );
     }
-    if (palette == 'pakar' && brightness == Brightness.dark) {
+    if (palette == 'board' && brightness == Brightness.dark) {
       return studioDark.copyWith(
         surfaceContainerLowest: const Color(0xff080a0e),
         surfaceContainerLow: studioDark.surface,
@@ -121,7 +122,11 @@ class AppPreferences extends ChangeNotifier {
       relayLayout = savedRelayLayout!;
     }
     final savedPalette = prefs.getString('appearance.palette');
-    if (paletteSeeds.containsKey(savedPalette)) palette = savedPalette!;
+    if (savedPalette == storagePrefix) {
+      palette = 'board';
+    } else if (paletteSeeds.containsKey(savedPalette)) {
+      palette = savedPalette!;
+    }
     customColor = Color(prefs.getInt('appearance.color') ?? 0xff7166ce);
     final savedBrand = prefs.getString('appearance.branding');
     if (['pccontroller', 'pealayer'].contains(savedBrand)) {

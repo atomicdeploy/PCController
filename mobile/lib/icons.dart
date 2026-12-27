@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// These codepoints come from the vendored upstream Phosphor font. Plain
 /// [IconData] constants work with current Flutter releases, where IconData is
 /// final and can no longer be subclassed by older icon packages.
-abstract final class PakarIcons {
+abstract final class BoardIcons {
   static const arrowClockwise = IconData(0xe036, fontFamily: 'Phosphor');
   static const arrowCounterClockwise = IconData(0xe038, fontFamily: 'Phosphor');
   static const broadcast = IconData(0xe0f2, fontFamily: 'Phosphor');

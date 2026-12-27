@@ -170,7 +170,7 @@ continuation work, not claims from this preview.
   full RF/I2C/strip settings, discovery onboarding, palette/icon/folder editing,
   actual Android buzzer timing/audibility, tablet interaction acceptance and a
   production signing/update channel remain investigation/continuation items.
-- The retained Pakar implementations are donor/reference coverage, not proof
+- The retained Board implementations are donor/reference coverage, not proof
   that their ESP-specific activities control the PCController board.
 - Pealayer cue timing edits are native on Android. Its complete cue properties,
   channel modes, track routing and effect designer are not yet fully ported.
@@ -210,7 +210,7 @@ narration. Live has one compact peer strip, phone two-column numeric telemetry,
 short measured sparks and a single top-level emergency-stop action. Known relay
 states have one contextual header action beside the state pill and channel menu.
 
-Preferences now include custom color seeds and the original PakarController dark
+Preferences now include custom color seeds and the original BoardController dark
 surface/background, persistent branding, native Android task presentation and
 one/both launcher aliases. Discovery integrates source-verified products,
 unique vacant-role auto-connect, explicit Disconnect opt-out and Android network
@@ -220,7 +220,7 @@ push/download, verified staging and separate permission/install/discard actions.
 
 Focused source checks covered contextual connection cancellation and persisted
 opt-out, sparse telemetry, dormant auth, native task adapter arguments, original
-Pakar colors, RTL/enlarged text, current cue ownership, sliders, trailing channel
+Board colors, RTL/enlarged text, current cue ownership, sliders, trailing channel
 indicators, front-panel modes, unsupported LCD disappearance and update permission/
 installer receipt semantics. Analyzer and Android Kotlin compilation passed.
 Controlled phone/tablet renders use a recorded Cafe snapshot, 12 read-only measured

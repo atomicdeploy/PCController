@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pccontroller_mobile/pakar_reference.dart';
+import 'package:pccontroller_mobile/board_reference.dart';
 import 'package:pccontroller_mobile/models.dart';
 import 'package:pccontroller_mobile/device_settings_page.dart';
 import 'package:pccontroller_mobile/firmware_page.dart';
@@ -19,8 +19,8 @@ import 'device_settings_page_test.dart' show SettingsApi;
 import 'firmware_page_test.dart' show FirmwareApi;
 
 void main() {
-  final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
-  final view = Platform.environment['PAKAR_MOBILE_CAPTURE_VIEW'] ?? 'Table';
+  final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
+  final view = Platform.environment['BOARD_MOBILE_CAPTURE_VIEW'] ?? 'Table';
   testWidgets(
     'Explicit simulated renderer capture, no production IPC or device writes',
     (tester) async {
@@ -87,7 +87,7 @@ void main() {
             ),
             home: Scaffold(
               appBar: AppBar(
-                title: const Text('PakarController · Simulated fixture'),
+                title: const Text('BoardController · Simulated fixture'),
               ),
               body: frontPanel
                   ? FrontPanelPage(

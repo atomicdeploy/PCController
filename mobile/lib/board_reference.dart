@@ -21,7 +21,7 @@ import 'mirroring.dart';
 
 final bundledApplicationArtwork = base64Decode(applicationArtworkBase64);
 
-void main() => runApp(const PakarControllerApp());
+void main() => runApp(const BoardControllerApp());
 
 const studioDark = ColorScheme.dark(
   primary: Color(0xff68a7ff),
@@ -32,13 +32,13 @@ const studioDark = ColorScheme.dark(
   outline: Color(0xff29313d),
 );
 
-class PakarControllerApp extends StatelessWidget {
-  const PakarControllerApp({super.key, this.api});
-  final PakarApi? api;
+class BoardControllerApp extends StatelessWidget {
+  const BoardControllerApp({super.key, this.api});
+  final BoardApi? api;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'PakarController',
+    title: 'BoardController',
     debugShowCheckedModeBanner: false,
     themeMode: ThemeMode.dark,
     darkTheme: ThemeData(
@@ -73,14 +73,14 @@ typedef VerifiedCommand = Future<bool> Function(
 
 class ControlShell extends StatefulWidget {
   const ControlShell({super.key, this.api});
-  final PakarApi? api;
+  final BoardApi? api;
   @override
   State<ControlShell> createState() => _ControlShellState();
 }
 
 class _ControlShellState extends State<ControlShell>
     with WidgetsBindingObserver {
-  late final api = widget.api ?? PakarApi();
+  late final api = widget.api ?? BoardApi();
   final mirror = PeripheralMirror();
   DeviceStatus? status;
   CellMap mapping = CellMap(physical: const [], names: const []);
@@ -346,14 +346,14 @@ class _ControlShellState extends State<ControlShell>
     }
 
     final pages = <(String, String, IconData)>[
-      ('overview', 'Overview', PakarIcons.broadcast),
-      if (peer.table) ('table', 'Table', PakarIcons.gridFour),
-      if (peer.frontPanel) ('front-panel', 'Front panel', PakarIcons.gauge),
+      ('overview', 'Overview', BoardIcons.broadcast),
+      if (peer.table) ('table', 'Table', BoardIcons.gridFour),
+      if (peer.frontPanel) ('front-panel', 'Front panel', BoardIcons.gauge),
       if (peer.has('telemetry') || peer.has('network'))
-        ('hardware', 'Hardware', PakarIcons.circuitry),
-      if (peer.known) ('device-settings', 'Device settings', PakarIcons.gear),
-      ('connection', 'Connection', PakarIcons.gear),
-      ('devices', 'Devices', PakarIcons.broadcast),
+        ('hardware', 'Hardware', BoardIcons.circuitry),
+      if (peer.known) ('device-settings', 'Device settings', BoardIcons.gear),
+      ('connection', 'Connection', BoardIcons.gear),
+      ('devices', 'Devices', BoardIcons.broadcast),
     ];
     final active = pages.indexWhere((item) => item.$1 == page);
     final index = active < 0 ? 0 : active;
@@ -437,7 +437,7 @@ class _ControlShellState extends State<ControlShell>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                peer.application?.title ?? 'PakarController',
+                peer.application?.title ?? 'BoardController',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -501,7 +501,7 @@ class _ControlShellState extends State<ControlShell>
                   value: 'devices',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(PakarIcons.broadcast),
+                    leading: Icon(BoardIcons.broadcast),
                     title: Text('Devices…'),
                   ),
                 ),
@@ -510,7 +510,7 @@ class _ControlShellState extends State<ControlShell>
                     value: 'firmware',
                     child: ListTile(
                       dense: true,
-                      leading: Icon(PakarIcons.cpu),
+                      leading: Icon(BoardIcons.cpu),
                       title: Text('Firmware upload / download…'),
                     ),
                   ),
@@ -518,7 +518,7 @@ class _ControlShellState extends State<ControlShell>
                   value: 'bridge',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(PakarIcons.link),
+                    leading: Icon(BoardIcons.link),
                     title: Text('Advanced MQTT / bridge…'),
                   ),
                 ),
@@ -527,7 +527,7 @@ class _ControlShellState extends State<ControlShell>
             IconButton(
               onPressed: _refresh,
               tooltip: 'Refresh device state',
-              icon: const Icon(PakarIcons.arrowClockwise),
+              icon: const Icon(BoardIcons.arrowClockwise),
             ),
           ],
         ),
@@ -711,7 +711,7 @@ class _TablePageState extends State<TablePage> {
                           true
                       ? null
                       : () => command('/api/game/reset'),
-                  icon: const Icon(PakarIcons.arrowCounterClockwise),
+                  icon: const Icon(BoardIcons.arrowCounterClockwise),
                   label: const Text('Reset'),
                 ),
               ],
@@ -1007,7 +1007,7 @@ class FrontPanelPage extends StatefulWidget {
 }
 
 class _FrontPanelPageState extends State<FrontPanelPage> {
-  final text = TextEditingController(text: 'PAKAR CONTROLLER');
+  final text = TextEditingController(text: 'BOARD CONTROLLER');
   double speed = 260;
   String repeat = 'once';
   bool forceScroll = false;
@@ -1172,7 +1172,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
                               'force_scroll': '$forceScroll',
                               'interval_seconds': '5',
                             }),
-                      icon: const Icon(PakarIcons.play),
+                      icon: const Icon(BoardIcons.play),
                       label: const Text('Present'),
                     ),
                   ],
@@ -1188,7 +1188,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
           children: [
             for (final cue in widget.status?.audioCues ?? const <String>[])
               ActionChip(
-                avatar: const Icon(PakarIcons.musicNote),
+                avatar: const Icon(BoardIcons.musicNote),
                 label: Text(cue),
                 onPressed: widget.status == null
                     ? null
@@ -1389,31 +1389,31 @@ class HardwarePage extends StatelessWidget {
     final values = [
       if (status?.peer.known == true &&
           status?.json.containsKey('avr_online') == true)
-        ('AVR', fact('avr_online', 'Online', 'Offline'), PakarIcons.cpu),
+        ('AVR', fact('avr_online', 'Online', 'Offline'), BoardIcons.cpu),
       if (status?.peer.has('display') == true)
-        ('TM1637', fact('tm1637_ack', 'Ready', 'No ACK'), PakarIcons.gauge),
+        ('TM1637', fact('tm1637_ack', 'Ready', 'No ACK'), BoardIcons.gauge),
       if (status?.peer.has('network') == true) ...[
         (
           'mDNS',
           fact('mdns_started', 'Started', 'Stopped'),
-          PakarIcons.broadcast,
+          BoardIcons.broadcast,
         ),
-        ('SSDP', fact('ssdp_started', 'Started', 'Stopped'), PakarIcons.radio),
+        ('SSDP', fact('ssdp_started', 'Started', 'Stopped'), BoardIcons.radio),
         (
           'MQTT',
           fact('mqtt_connected', 'Connected', 'Offline'),
-          PakarIcons.cloud,
+          BoardIcons.cloud,
         ),
         (
           'NTP',
           fact('ntp_synced', 'Synchronized', 'Not synchronized'),
-          PakarIcons.clock,
+          BoardIcons.clock,
         ),
       ],
       if (status?.peer.has('inputs') == true)
-        ('Inputs', mask('active_inputs'), PakarIcons.keyboard),
+        ('Inputs', mask('active_inputs'), BoardIcons.keyboard),
       if (status?.peer.has('outputs') == true)
-        ('Outputs', mask('active_outputs'), PakarIcons.lightning),
+        ('Outputs', mask('active_outputs'), BoardIcons.lightning),
     ];
     if (values.isEmpty) {
       return const Center(child: Text('No acknowledged hardware measurements'));
@@ -1463,7 +1463,7 @@ class HardwarePage extends StatelessWidget {
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.api, required this.reconnect});
-  final PakarApi api;
+  final BoardApi api;
   final Future<void> Function() reconnect;
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -1549,7 +1549,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             if (mounted) setState(() => saving = false);
                           }
                         },
-                  icon: const Icon(PakarIcons.floppyDisk),
+                  icon: const Icon(BoardIcons.floppyDisk),
                   label: const Text('Save and reconnect'),
                 ),
               ),
@@ -1570,7 +1570,7 @@ class StatusPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 6),
     child: Chip(
       avatar: Icon(
-        PakarIcons.circle,
+        BoardIcons.circle,
         size: 12,
         color: ok ? const Color(0xff38d27a) : const Color(0xffff5c68),
       ),
@@ -1593,7 +1593,7 @@ class StatusBar extends StatelessWidget {
     child: Row(
       children: [
         Icon(
-          status?.peer.known == true ? PakarIcons.check : PakarIcons.warning,
+          status?.peer.known == true ? BoardIcons.check : BoardIcons.warning,
           size: 16,
         ),
         const SizedBox(width: 8),

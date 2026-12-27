@@ -36,7 +36,7 @@ void main() {
   test('Same-host board/boot replacement retires firmware owners synchronously and never downgrades identity', () async {
     var value = bridgePeer();
     var retired = 0, writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         if (r.method == 'POST') writes++;
         return http.Response(jsonEncode(value.json), 200);
@@ -70,7 +70,7 @@ void main() {
   test('Running ESP export verifies complete response and advertised digest before SAF', () async {
     final bytes = Uint8List(16)..[0] = 0xe9;
     for (final digest in [md5.convert(bytes).toString(), '0' * 32, null]) {
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient(
           (r) async => r.url.path == '/api/status'
               ? http.Response(jsonEncode(bridgePeer().json), 200)
@@ -219,12 +219,12 @@ void main() {
   test('Actual loopback bridge requires bearer and forwards once with board/boot fences', () async {
     DeviceStatus? observed = bridgePeer();
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         if (r.method == 'POST') {
           writes++;
-          expect(r.headers['X-Pakar-Board'], 'board-one');
-          expect(r.headers['X-Pakar-Boot'], 'boot-one');
+          expect(r.headers['X-Board-Board'], 'board-one');
+          expect(r.headers['X-Board-Boot'], 'boot-one');
           expect(r.followRedirects, false);
           expect(r.url.hasQuery, false);
           expect(r.bodyFields['value'], '90');

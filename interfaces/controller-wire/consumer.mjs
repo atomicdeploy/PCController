@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 import {readFile, writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
-import {validatePublishedBindings, renderCpp, renderPakarCpp, renderRust, renderDart, renderPowerShell} from "./registry.mjs";
+import {validatePublishedBindings, renderCpp, renderBoardCpp, renderRust, renderDart, renderPowerShell} from "./registry.mjs";
 
 const root = new URL("../../", import.meta.url);
 const args = process.argv.slice(2);
-assert(args.every(arg => ["--pakar", "--pealayer", "--check", "--upstream"].includes(arg)), "Unknown opcode generator argument");
-assert.equal(args.includes("--pakar") !== args.includes("--pealayer"), true, "Select exactly one consumer");
-const pakar = args.includes("--pakar");
-const snapshot = pakar ? "docs/pccontroller/ProtocolContract.json" : "interfaces/controller-wire/ProtocolContract.json";
+assert(args.every(arg => ["--board", "--pealayer", "--check", "--upstream"].includes(arg)), "Unknown opcode generator argument");
+assert.equal(args.includes("--board") !== args.includes("--pealayer"), true, "Select exactly one consumer");
+const board = args.includes("--board");
+const snapshot = board ? "docs/pccontroller/ProtocolContract.json" : "interfaces/controller-wire/ProtocolContract.json";
 const read = path => readFile(new URL(path, root), "utf8");
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const lock = JSON.parse(await read("interfaces/controller-wire/source-lock.json"));
@@ -34,8 +34,8 @@ for (const [source, destination] of sources) {
   }
 }
 const contract = validatePublishedBindings(JSON.parse(await read(snapshot)), JSON.parse(await read("interfaces/controller-wire/published.json")));
-const outputs = pakar ? [
-  ["libraries/BoardCore/src/ProtocolOpcodes.h", renderPakarCpp(contract)],
+const outputs = board ? [
+  ["libraries/BoardCore/src/ProtocolOpcodes.h", renderBoardCpp(contract)],
   ["libraries/BoardCore/src/pccontroller/ProtocolContract.h", renderCpp(contract)],
   ["desktop/src/protocol_opcodes.rs", renderRust(contract)],
   ["mobile/lib/protocol_opcodes.dart", renderDart(contract)],

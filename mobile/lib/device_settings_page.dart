@@ -12,7 +12,7 @@ import 'peer_context.dart';
 
 /// Actual Pealayer PreferencesTab contract-driven sections, grouped cards,
 /// labeled typed controls, contextual options, visible save/load status adapted
-/// to Flutter. Pakar device writes are explicit (not donor optimistic autosave).
+/// to Flutter. Board device writes are explicit (not donor optimistic autosave).
 class DeviceSettingsPage extends StatefulWidget {
   const DeviceSettingsPage({
     super.key,
@@ -22,7 +22,7 @@ class DeviceSettingsPage extends StatefulWidget {
     required this.navigate,
     required this.adoptConnection,
   });
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus status;
   final bool Function(String feature) authorized;
   final void Function(String page) navigate;
@@ -468,7 +468,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
     children: [
       DropdownButtonFormField<SecretMode>(
         isExpanded: true,
-        icon: const Icon(PakarIcons.caretDown),
+        icon: const Icon(BoardIcons.caretDown),
         key: ValueKey('$key:${edit.mode.name}'),
         initialValue: edit.mode,
         decoration: InputDecoration(labelText: '$label handling'),
@@ -526,13 +526,13 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
           publicField(group, 'station_ssid', 'Station SSID'),
           OutlinedButton.icon(
             onPressed: working || session.pending ? null : scan,
-            icon: const Icon(PakarIcons.wifiHigh),
+            icon: const Icon(BoardIcons.wifiHigh),
             label: const Text('Scan Wi-Fi'),
           ),
           if (ssids.isNotEmpty)
             DropdownButtonFormField<String>(
               isExpanded: true,
-              icon: const Icon(PakarIcons.caretDown),
+              icon: const Icon(BoardIcons.caretDown),
               decoration: const InputDecoration(labelText: 'Scanned SSIDs'),
               items: ssids
                   .map(
@@ -618,7 +618,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
             onPressed: working || session.pending || draft.conflict
                 ? null
                 : () => saveGroup(group),
-            icon: const Icon(PakarIcons.floppyDisk),
+            icon: const Icon(BoardIcons.floppyDisk),
             label: const Text('Save and verify'),
           ),
         ),
@@ -655,7 +655,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
         onPressed: identity == null || working || session.pending
             ? null
             : saveIdentity,
-        icon: const Icon(PakarIcons.floppyDisk),
+        icon: const Icon(BoardIcons.floppyDisk),
         label: const Text('Save identity'),
       ),
     ]),
@@ -700,7 +700,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
         onPressed: access?['ready'] != true || working || session.pending
             ? null
             : saveAccess,
-        icon: const Icon(PakarIcons.lock),
+        icon: const Icon(BoardIcons.lock),
         label: const Text('Change and reconnect'),
       ),
     ]),
@@ -717,7 +717,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
               ? 'hardware'
               : 'front-panel',
         ),
-        icon: const Icon(PakarIcons.link),
+        icon: const Icon(BoardIcons.link),
         label: const Text('Open live controls'),
       ),
     ]),
@@ -745,16 +745,16 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
     ]),
   };
   IconData pageIcon(String icon) => switch (icon) {
-    'GLOBE' => PakarIcons.globe,
-    'WIFI_HIGH' => PakarIcons.wifiHigh,
-    'BROADCAST' => PakarIcons.broadcast,
-    'LINK' => PakarIcons.link,
-    'LOCK' => PakarIcons.lock,
-    'GRID_FOUR' => PakarIcons.gridFour,
-    'GAUGE' => PakarIcons.gauge,
-    'CPU' => PakarIcons.cpu,
-    'FLOPPY_DISK' => PakarIcons.floppyDisk,
-    _ => PakarIcons.circuitry,
+    'GLOBE' => BoardIcons.globe,
+    'WIFI_HIGH' => BoardIcons.wifiHigh,
+    'BROADCAST' => BoardIcons.broadcast,
+    'LINK' => BoardIcons.link,
+    'LOCK' => BoardIcons.lock,
+    'GRID_FOUR' => BoardIcons.gridFour,
+    'GAUGE' => BoardIcons.gauge,
+    'CPU' => BoardIcons.cpu,
+    'FLOPPY_DISK' => BoardIcons.floppyDisk,
+    _ => BoardIcons.circuitry,
   };
   @override
   Widget build(BuildContext context) {
@@ -790,7 +790,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
               IconButton(
                 tooltip: 'Discard and reload device settings',
                 onPressed: working || session.pending ? null : reload,
-                icon: const Icon(PakarIcons.arrowClockwise),
+                icon: const Icon(BoardIcons.arrowClockwise),
               ),
             ],
           ),
@@ -806,7 +806,7 @@ class _DeviceSettingsPageState extends State<DeviceSettingsPage> {
                   TextField(
                     decoration: const InputDecoration(
                       labelText: 'Find setting',
-                      prefixIcon: Icon(PakarIcons.gear),
+                      prefixIcon: Icon(BoardIcons.gear),
                     ),
                     onChanged: (value) => setState(() => search = value),
                   ),

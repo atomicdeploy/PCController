@@ -10,10 +10,10 @@ import {loadProjectEnv} from "./env.mjs";
 loadProjectEnv();
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
-assert(args.length === 2 && ["--pakar-root", "--pealayer-root"].includes(args[0]), "Use --pakar-root PATH or --pealayer-root PATH");
-const pakar = args[0] === "--pakar-root", target = resolve(args[1]);
+assert(args.length === 2 && ["--board-root", "--pealayer-root"].includes(args[0]), "Use --board-root PATH or --pealayer-root PATH");
+const board = args[0] === "--board-root", target = resolve(args[1]);
 assert.notEqual(target.toLowerCase(), resolve(root).toLowerCase());
-await readFile(resolve(target, pakar ? "libraries/BoardCore/src/Protocol.h" : "src/four_d/protocol.rs"));
+await readFile(resolve(target, board ? "libraries/BoardCore/src/Protocol.h" : "src/four_d/protocol.rs"));
 const sources = ["Project/ProtocolContract.json", ...["registry.mjs", "published.json", "consumer.mjs"].map(n => "interfaces/controller-wire/" + n)];
 execFileSync("git", ["diff", "--exit-code", "HEAD", "--", ...sources], {cwd: root, stdio: "pipe"});
 const commit = execFileSync("git", ["rev-parse", "HEAD"], {cwd: root, encoding: "utf8"}).trim();
@@ -22,7 +22,7 @@ let previous; try { previous = JSON.parse(await readFile(previousPath, "utf8"));
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const files = {}, writes = [];
 for (const source of sources) {
-  const destination = source === sources[0] ? (pakar ? "docs/pccontroller/ProtocolContract.json" : "interfaces/controller-wire/ProtocolContract.json") : source;
+  const destination = source === sources[0] ? (board ? "docs/pccontroller/ProtocolContract.json" : "interfaces/controller-wire/ProtocolContract.json") : source;
   const path = resolve(target, destination), bytes = await readFile(resolve(root, source));
   let existing; try { existing = await readFile(path); } catch (e) { if (e.code !== "ENOENT") throw e; }
   if (previous && existing && hash(existing) !== previous.files[source] && hash(existing) !== hash(bytes))

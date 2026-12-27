@@ -11,7 +11,7 @@ import (
 const maxCommandBytes = 16 * 1024
 const maxReplayEntries = 2048
 
-// Pakar-compatible addressing and receipts, with typed PCController methods.
+// Board-compatible addressing and receipts, with typed PCController methods.
 type Command struct {
 	Command   string          `json:"command"`
 	Method    string          `json:"method,omitempty"`

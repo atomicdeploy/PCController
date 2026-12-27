@@ -52,7 +52,7 @@ class BridgeAdmission {
 class BridgeOptions {
   BridgeOptions({
     this.broker = '',
-    this.topic = 'pakar/bridge',
+    this.topic = 'board/bridge',
     this.user = '',
     this.password = '',
     this.remoteWebSocket = '',
@@ -111,7 +111,7 @@ class BridgeOptions {
 /// No remote peer receives the ESP password, Wi-Fi settings or arbitrary status JSON.
 class AndroidBridge extends ChangeNotifier {
   AndroidBridge(this.api, this.observed) : owner = api.connectionRevision;
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus? Function() observed;
   final int owner;
   BridgeOptions? options;
@@ -188,7 +188,7 @@ class AndroidBridge extends ChangeNotifier {
             ws = Uri.parse(selected.broker).scheme == 'wss';
         final active = MqttServerClient.withPort(
           ws ? selected.broker : u.host,
-          'pakar-${admission!.session.substring(0, 16)}',
+          'board-${admission!.session.substring(0, 16)}',
           u.hasPort
               ? u.port
               : ws
@@ -206,7 +206,7 @@ class AndroidBridge extends ChangeNotifier {
         active.connectTimeoutPeriod = 8000;
         active.connectionMessage = MqttConnectMessage()
             .withClientIdentifier(
-              'pakar-${admission!.session.substring(0, 16)}',
+              'board-${admission!.session.substring(0, 16)}',
             )
             .withWillTopic('${selected.topic}/availability')
             .withWillMessage('{"online":false}')
@@ -345,7 +345,7 @@ class AndroidBridge extends ChangeNotifier {
       'bridge_session': admission!.session,
       'observed_at_ms': DateTime.now().millisecondsSinceEpoch,
       'client': {
-        'application': 'PakarController',
+        'application': 'BoardController',
         'platform': Platform.operatingSystem,
         'bridge': 'foreground',
         'commands_enabled': options!.commands,

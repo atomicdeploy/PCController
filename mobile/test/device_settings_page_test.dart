@@ -32,7 +32,7 @@ class SettingsFirmwareApi extends SettingsApi {
   }
 }
 
-class SettingsApi extends PakarApi {
+class SettingsApi extends BoardApi {
   Map<String, dynamic> cloud = Map.of(simulatedCloud);
   int writes = 0;
   Completer<Map<String, dynamic>>? delayedAck;

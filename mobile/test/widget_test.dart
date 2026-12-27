@@ -5,13 +5,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pccontroller_mobile/api.dart';
-import 'package:pccontroller_mobile/pakar_reference.dart';
+import 'package:pccontroller_mobile/board_reference.dart';
 import 'package:pccontroller_mobile/models.dart';
 
 import 'peer_fixture.dart';
 import 'settings_fixture.dart';
 
-class TestApi extends PakarApi {
+class TestApi extends BoardApi {
   TestApi({DeviceStatus? snapshot}) : snapshot = snapshot ?? peerFixture();
   DeviceStatus snapshot;
   final updates = StreamController<DeviceStatus>();
@@ -51,10 +51,10 @@ void main() {
   testWidgets('Shell uses injected state and cancels transport on disposal', (
     tester,
   ) async {
-    await tester.pumpWidget(PakarControllerApp(api: TestApi()));
+    await tester.pumpWidget(BoardControllerApp(api: TestApi()));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Pakar Table'), findsWidgets);
+    expect(find.text('Board Table'), findsWidgets);
     expect(find.text('Table'), findsWidgets);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
@@ -111,7 +111,7 @@ void main() {
     'Unacknowledged board has no Table, hardware, modes, display/text or buzzer cards',
     (tester) async {
       await tester.pumpWidget(
-        PakarControllerApp(
+        BoardControllerApp(
           api: TestApi(
             snapshot: DeviceStatus({
               'hostname': 'ledboard',
@@ -158,7 +158,7 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         final api = TestApi();
-        await tester.pumpWidget(PakarControllerApp(api: api));
+        await tester.pumpWidget(BoardControllerApp(api: api));
         await tester.pump();
         await tester.pump();
         expect(find.text('Table'), findsWidgets);
@@ -260,7 +260,7 @@ void main() {
     'Peer ACK loss removes table and independent cards and changes identity',
     (tester) async {
       final api = TestApi();
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       expect(find.text('Table'), findsWidgets);
       api.updates.add(

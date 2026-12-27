@@ -14,7 +14,7 @@ just copied patches or a provenance-only declaration:
 | #701 | `95d618d3a13e6e78606a14c1c6f7f4360b2a10d3` | Prepared serial reservation, scoped scheduling, strip authoring and pixel diagnostics |
 
 The integration also retains main `8b0ea74a347f656640cfda244582802ac0d09517`:
-`Project/ProtocolContract.json` remains the opcode owner, native A5/1 and Pakar
+`Project/ProtocolContract.json` remains the opcode owner, native A5/1 and Board
 A5/0 admission is mandatory, and published opcode assignments remain append-only.
 No legacy adapter or unknown-operation ACK fallback is introduced.
 

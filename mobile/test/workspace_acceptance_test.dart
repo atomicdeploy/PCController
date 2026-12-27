@@ -8,7 +8,7 @@ import 'package:pccontroller_mobile/unified/transport.dart';
 import 'package:pccontroller_mobile/unified/workspace_chrome.dart';
 import 'package:pccontroller_mobile/unified/app_upgrade.dart';
 import 'package:pccontroller_mobile/unified/endpoint_dialog.dart';
-import 'package:pccontroller_mobile/pakar_reference.dart' show studioDark;
+import 'package:pccontroller_mobile/board_reference.dart' show studioDark;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -167,7 +167,7 @@ void main() {
         ),
         'pealayer',
       );
-      prefs.palette = 'pakar';
+      prefs.palette = 'board';
       expect(prefs.scheme(Brightness.dark).primary, studioDark.primary);
       expect(prefs.scheme(Brightness.dark).surface, studioDark.surface);
       expect(

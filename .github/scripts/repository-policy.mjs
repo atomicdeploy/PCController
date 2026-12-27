@@ -48,10 +48,10 @@ const reviewedExternalRepositories = new Map([
   ["Tools/NativeDesktop/docs/history/validation-2026-11-05.md", new Set(["atomicdeploy/rayanlamp"])],
   ["Tools/NativeDesktop/docs/building.md", new Set(["josephspurrier/goversioninfo"])],
   ["docs/RGB-INPUT.md", new Set(["wled/wled"])],
-  ["docs/Controller-Convergence.md", new Set(["atomicdeploy/pakarcontroller"])],
+  ["docs/Controller-Convergence.md", new Set(["atomicdeploy/boardcontroller"])],
   ["docs/verification/serial-response-deadlines.md", new Set(["toghroltp/pealayer"])],
   ["mobile/assets/fonts/Vazirmatn-OFL.txt", new Set(["rastikerdar/vazirmatn"])],
-  ["mobile/PAKAR-README.md", new Set(["atomicdeploy/pakarcontroller"])],
+  ["mobile/BOARD-README.md", new Set(["atomicdeploy/boardcontroller"])],
   ["docs/Shared-Production-Firmware.md", new Set(["mcudude/megacore"])],
   ["docs/Media-Timing-and-MCU-Expansion.md", new Set([
     "toghroltp/pealayer",
