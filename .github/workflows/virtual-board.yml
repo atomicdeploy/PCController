@@ -69,7 +69,8 @@ jobs:
 
       - name: "⚙️ Configure native simulator"
         working-directory: Tools/VirtualBoard
-        run: cmake --preset release
+        # Use MinGW on Windows so Clang does not pick up an incompatible MSVC STL.
+        run: cmake --preset release ${{ matrix.windows && '-DCMAKE_CXX_COMPILER=g++' || '' }}
 
       - name: "🔨 Build simulator and tests"
         working-directory: Tools/VirtualBoard

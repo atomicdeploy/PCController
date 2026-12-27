@@ -198,7 +198,7 @@ jobs:
         shell: cmd
         run: |
           @echo off
-          cmake -S Tools/VirtualBoard -B .build/codeql-virtual-board -DBUILD_TESTING=ON
+          cmake -S Tools/VirtualBoard -B .build/codeql-virtual-board -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           if errorlevel 1 exit /b 1
           cmake --build .build/codeql-virtual-board --config Release --parallel
           if errorlevel 1 exit /b 1
